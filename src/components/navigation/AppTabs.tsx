@@ -3,7 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { COLORS } from '@/constants/theme';
 
 /** Native bottom tabs. */
-export function AppTabs() {
+export const AppTabs = () => {
   return (
     <NativeTabs
       backgroundColor={COLORS.background}
@@ -27,4 +27,4 @@ export function AppTabs() {
       </NativeTabs.Trigger>
     </NativeTabs>
   );
-}
+};

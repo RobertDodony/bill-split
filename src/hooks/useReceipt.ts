@@ -14,7 +14,7 @@ import { DEFAULT_SHARE, pickActiveItem, splitKey, summarizeSplit } from '@/utils
  * Loads one receipt with its items and exposes the edits the receipt screen can make, including
  * splitting the items between R and K one at a time.
  */
-export function useReceipt(receiptId: number) {
+export const useReceipt = (receiptId: number) => {
   const db = useSQLiteContext();
   // The next receipt replaces this one, so Back from a run of receipts goes to the Scan tab.
   const scanner = useReceiptScanner({ replace: true });
@@ -107,4 +107,4 @@ export function useReceipt(receiptId: number) {
     addItem,
     deleteReceipt,
   };
-}
+};

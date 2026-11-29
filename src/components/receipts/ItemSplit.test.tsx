@@ -4,7 +4,7 @@ import { ItemSplit, type ItemSplitProps } from '@/components/receipts/ItemSplit'
 import { COLORS } from '@/constants/theme';
 import { queryAllSliders } from '@/test-utils/queries';
 
-async function renderSplit(props: Partial<ItemSplitProps> = {}) {
+const renderSplit = async (props: Partial<ItemSplitProps> = {}) => {
   const onAccept = jest.fn();
   const onEdit = jest.fn();
   await render(
@@ -19,7 +19,7 @@ async function renderSplit(props: Partial<ItemSplitProps> = {}) {
     />
   );
   return { onAccept, onEdit };
-}
+};
 
 describe('ItemSplit', () => {
   describe('while editing', () => {

@@ -13,7 +13,7 @@ jest.mock('@/hooks/useReceipt');
 const bread = makeItem({ id: 1, name: 'KENYÉR', price: 599 });
 const milk = makeItem({ id: 2, name: 'TEJ', price: 329, position: 1 });
 
-function mockReceipt(overrides: Partial<ReturnType<typeof useReceipt>> = {}) {
+const mockReceipt = (overrides: Partial<ReturnType<typeof useReceipt>> = {}) => {
   const value: ReturnType<typeof useReceipt> = {
     receipt: makeReceipt({ id: 7, detected_total: 928 }),
     items: [bread, milk],
@@ -36,17 +36,17 @@ function mockReceipt(overrides: Partial<ReturnType<typeof useReceipt>> = {}) {
   };
   jest.mocked(useReceipt).mockReturnValue(value);
   return value;
-}
+};
 
 /** Opens the receipt from a home screen, so the screen has somewhere to go back to. */
-async function openReceipt(id = 7) {
+const openReceipt = async (id = 7) => {
   await renderRouter({
     _layout: () => <Stack />,
     index: () => <Text>Home</Text>,
     'receipt/[id]': ReceiptScreen,
   });
   await testRouter.push(`/receipt/${id}`);
-}
+};
 
 describe('ReceiptScreen', () => {
   it('loads the receipt from the route', async () => {

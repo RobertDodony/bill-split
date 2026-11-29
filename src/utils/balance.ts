@@ -27,15 +27,15 @@ export type BalanceSummary = {
 };
 
 /** True when a receipt can be settled: someone paid for it and every item is split. */
-export function isReceiptComplete(receipt: BalanceReceipt): boolean {
+export const isReceiptComplete = (receipt: BalanceReceipt): boolean => {
   return receipt.paid_by != null && receipt.items.every((item) => item.r_share != null);
-}
+};
 
 /**
  * Adds up R's and K's parts across receipts and works out who owes whom. Whoever paid a receipt
  * is owed the other person's part of it.
  */
-export function summarizeBalance(receipts: readonly BalanceReceipt[]): BalanceSummary {
+export const summarizeBalance = (receipts: readonly BalanceReceipt[]): BalanceSummary => {
   let r = 0;
   let k = 0;
   let net = 0;
@@ -62,26 +62,26 @@ export function summarizeBalance(receipts: readonly BalanceReceipt[]): BalanceSu
     k: roundMoney(k),
     net: roundMoney(net),
   };
-}
+};
 
 /** True when there's something open and every open receipt is complete. */
-export function canSettle(summary: BalanceSummary): boolean {
+export const canSettle = (summary: BalanceSummary): boolean => {
   return summary.receiptCount > 0 && summary.completeCount === summary.receiptCount;
-}
+};
 
-function describeTransfer(net: number, verb: 'owes' | 'paid'): string {
+const describeTransfer = (net: number, verb: 'owes' | 'paid'): string => {
   if (Math.abs(net) < SQUARE_TOLERANCE) {
     return 'All square';
   }
   return net > 0 ? `K ${verb} R ${formatPrice(net)}` : `R ${verb} K ${formatPrice(-net)}`;
-}
+};
 
 /** Who owes whom, in words: `K owes R 4 550`, `R owes K 300` or `All square`. */
-export function describeNet(net: number): string {
+export const describeNet = (net: number): string => {
   return describeTransfer(net, 'owes');
-}
+};
 
 /** Who paid whom when a settlement was made: `K paid R 4 550`, `R paid K 300` or `All square`. */
-export function describeSettlement(net: number): string {
+export const describeSettlement = (net: number): string => {
   return describeTransfer(net, 'paid');
-}
+};

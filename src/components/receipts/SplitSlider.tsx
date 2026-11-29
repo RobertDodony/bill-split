@@ -29,7 +29,7 @@ export type SplitSliderProps = {
  * Near a breakpoint (⅓, ½, ⅔) the value snaps to it, and the thumb jumps there when it's let go.
  * Each breakpoint is marked with a tick across the track.
  */
-export function SplitSlider({ value, onChange }: SplitSliderProps) {
+export const SplitSlider = ({ value, onChange }: SplitSliderProps) => {
   // Where the thumb is drawn. While dragging it follows the finger rather than the snapped value,
   // so it doesn't stick at breakpoints; it moves to the snapped value on release.
   const [position, setPosition] = useState(value);
@@ -65,7 +65,7 @@ export function SplitSlider({ value, onChange }: SplitSliderProps) {
       </Text>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

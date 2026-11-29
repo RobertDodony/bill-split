@@ -9,7 +9,7 @@ import { queryAllSliders } from '@/test-utils/queries';
 const slider = () => queryAllSliders(screen.container)[0]!;
 
 /** A slider that keeps its own value, like the item split does. */
-function Controlled({ initial, onChange }: { initial: number; onChange: (v: number) => void }) {
+const Controlled = ({ initial, onChange }: { initial: number; onChange: (v: number) => void }) => {
   const [value, setValue] = useState(initial);
   return (
     <SplitSlider
@@ -20,13 +20,13 @@ function Controlled({ initial, onChange }: { initial: number; onChange: (v: numb
       }}
     />
   );
-}
+};
 
-async function renderSlider(initial = 50) {
+const renderSlider = async (initial = 50) => {
   const onChange = jest.fn();
   await render(<Controlled initial={initial} onChange={onChange} />);
   return onChange;
-}
+};
 
 /** Drags the native slider to `value`, as its `onValueChange` reports it. */
 const dragTo = (value: number) => fireEvent(slider(), 'valueChange', value);

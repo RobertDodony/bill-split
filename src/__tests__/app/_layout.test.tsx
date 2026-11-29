@@ -23,9 +23,9 @@ jest.mock('expo-splash-screen', () => ({
   hide: jest.fn(),
 }));
 
-function NavigationTheme() {
+const NavigationTheme = () => {
   return <Text>{useTheme().dark ? 'dark theme' : 'light theme'}</Text>;
-}
+};
 
 const routes = {
   _layout: RootLayout,

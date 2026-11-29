@@ -21,7 +21,7 @@ export type ItemSplitProps = {
 };
 
 /** What R and K each pay, under the R and K ends of the slider. */
-function SplitAmounts({ price, share }: { price: number; share: number }) {
+const SplitAmounts = ({ price, share }: { price: number; share: number }) => {
   const { r, k } = splitPrice(price, share);
   return (
     <View style={styles.amounts}>
@@ -33,9 +33,9 @@ function SplitAmounts({ price, share }: { price: number; share: number }) {
       </Text>
     </View>
   );
-}
+};
 
-function SplitEditor({ price, initialShare, onAccept }: ItemSplitProps) {
+const SplitEditor = ({ price, initialShare, onAccept }: ItemSplitProps) => {
   const [share, setShare] = useState(initialShare);
   return (
     <View style={styles.editor}>
@@ -46,13 +46,13 @@ function SplitEditor({ price, initialShare, onAccept }: ItemSplitProps) {
       </Button>
     </View>
   );
-}
+};
 
 /**
  * An item's split between R and K: a slider with an Accept button while it's being edited,
  * otherwise a summary that can be tapped to edit it.
  */
-export function ItemSplit(props: ItemSplitProps) {
+export const ItemSplit = (props: ItemSplitProps) => {
   const { price, share, active, onEdit } = props;
 
   if (active) {
@@ -75,7 +75,7 @@ export function ItemSplit(props: ItemSplitProps) {
       )}
     </TouchableRipple>
   );
-}
+};
 
 const styles = StyleSheet.create({
   amounts: { flexDirection: 'row', justifyContent: 'space-between' },

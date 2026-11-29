@@ -89,21 +89,21 @@ const QUANTITY = /\d+(?:[.,]\d+)?\s*(?:DB|KG|G|L|CS|PCS)\.?\s*[X×*]\s*\d/;
 /** The VAT code some shops print before the name (`B00 Trappista`), including common misreads. */
 const LEADING_VAT_CODE = /^[A-E(][0OÓÖŐQUÚŰ]{1,3}\s+/;
 
-function normalize(text: string) {
+const normalize = (text: string) => {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-}
+};
 
 /** True if `key` contains a keyword at the start of a word (so `HOTEL` doesn't match `TEL`). */
-function hasKeyword(key: string, keywords: string[]) {
+const hasKeyword = (key: string, keywords: string[]) => {
   return keywords.some((k) => new RegExp(`(^|[^A-Z])${k.replace('.', '\\.')}`).test(key));
-}
+};
 
-function startsWithKeyword(key: string, keywords: string[]) {
+const startsWithKeyword = (key: string, keywords: string[]) => {
   return keywords.some((k) => new RegExp(`^[^A-Z]*${k}`).test(key));
-}
+};
 
 /** True if `a` and `b` differ by at most one inserted, deleted or replaced character. */
-function withinOneEdit(a: string, b: string) {
+const withinOneEdit = (a: string, b: string) => {
   if (Math.abs(a.length - b.length) > 1) {
     return false;
   }
@@ -129,43 +129,43 @@ function withinOneEdit(a: string, b: string) {
     }
   }
   return edits + (a.length - i) + (b.length - j) <= 1;
-}
+};
 
 /** The heading row, allowing one misread letter (OCR often reads `NYUGTA` as `NYUGIA`). */
-function isHeading(row: string) {
+const isHeading = (row: string) => {
   return normalize(row)
     .split(/[^A-Z]+/)
     .some((word) => withinOneEdit(word, HEADING));
-}
+};
 
 /** True if the row holds the total: it starts with a total keyword or contains `TOTAL_WORD`. */
-function isTotalRow(key: string) {
+const isTotalRow = (key: string) => {
   return (
     startsWithKeyword(key, TOTAL_KEYWORDS) ||
     key.split(/[^A-Z]+/).some((word) => withinOneEdit(word, TOTAL_WORD))
   );
-}
+};
 
 /** Index of the first row that holds items: below the heading, else below the tax number. */
-function findItemsStart(rows: string[]) {
+const findItemsStart = (rows: string[]) => {
   const heading = rows.findIndex(isHeading);
   if (heading !== -1) {
     return heading + 1;
   }
   const taxNumber = rows.findIndex((row) => hasKeyword(normalize(row), [TAX_NUMBER]));
   return taxNumber + 1;
-}
+};
 
 /** Removes markers, a leading VAT code and trailing separators from an item name. */
-function cleanName(text: string) {
+const cleanName = (text: string) => {
   return text
     .replace(/^[!*#\s]+/, '')
     .replace(LEADING_VAT_CODE, '')
     .replace(/[\s.:*-]+$/, '')
     .trim();
-}
+};
 
-function splitRow(row: string): { name: string; price?: number } {
+const splitRow = (row: string): { name: string; price?: number } => {
   const match = row.match(PRICE_AT_END);
   // The amount group always matches when the row does; checking it narrows its type.
   const amount = match?.[1];
@@ -178,15 +178,15 @@ function splitRow(row: string): { name: string; price?: number } {
     return { name: row };
   }
   return { name: row.slice(0, match.index).trim(), price: parsePrice(amount) };
-}
+};
 
-function isMostlyLetters(text: string) {
+const isMostlyLetters = (text: string) => {
   const letters = text.replace(/[^\p{L}]/gu, '').length;
   return letters >= 2 && letters >= text.replace(/\s/g, '').length * 0.4;
-}
+};
 
 /** Turn visual rows of text into line items and the printed total, if any. */
-export function parseReceiptRows(rows: string[]): ParsedReceipt {
+export const parseReceiptRows = (rows: string[]): ParsedReceipt => {
   const items: ItemFields[] = [];
   /** A name-only row whose price may be on the next row. */
   let pendingName: string | undefined;
@@ -248,12 +248,12 @@ export function parseReceiptRows(rows: string[]): ParsedReceipt {
   }
 
   return { items, detectedTotal: undefined };
-}
+};
 
 // Copy-then-sort instead of toSorted() (and the no-array-sort disables below): the Hermes build on
 // device may not have toSorted — it threw "undefined is not a function" when scanning.
 /** Group OCR lines into visual rows by vertical-center overlap, then sort each row left→right. */
-export function groupIntoRows(lines: OcrLine[]): string[] {
+export const groupIntoRows = (lines: OcrLine[]): string[] => {
   // oxlint-disable-next-line unicorn/no-array-sort -- sorts a copy; see note above
   const sorted = [...lines].sort((a, b) => a.top - b.top);
   const rows: { center: number; height: number; lines: OcrLine[] }[] = [];
@@ -281,9 +281,9 @@ export function groupIntoRows(lines: OcrLine[]): string[] {
         .trim();
     })
     .filter(Boolean);
-}
+};
 
 /** Parse raw OCR lines into line items and the printed total, if any. */
-export function parseReceipt(lines: OcrLine[]): ParsedReceipt {
+export const parseReceipt = (lines: OcrLine[]): ParsedReceipt => {
   return parseReceiptRows(groupIntoRows(lines));
-}
+};

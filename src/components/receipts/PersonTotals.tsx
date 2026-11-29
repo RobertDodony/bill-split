@@ -11,7 +11,7 @@ export type PersonTotalsProps = {
 };
 
 /** Two boxes side by side: what R pays and what K pays, each under its colored letter. */
-export function PersonTotals({ r, k, testID }: PersonTotalsProps) {
+export const PersonTotals = ({ r, k, testID }: PersonTotalsProps) => {
   return (
     <View testID={testID} style={styles.row}>
       <View style={styles.box}>
@@ -28,7 +28,7 @@ export function PersonTotals({ r, k, testID }: PersonTotalsProps) {
       </View>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },

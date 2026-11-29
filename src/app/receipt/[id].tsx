@@ -14,7 +14,7 @@ import { COLORS } from '@/constants/theme';
 import { useReceipt } from '@/hooks/useReceipt';
 import { formatDate } from '@/utils/date';
 
-export default function ReceiptScreen() {
+const ReceiptScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const {
     receipt,
@@ -141,7 +141,9 @@ export default function ReceiptScreen() {
       </SafeAreaView>
     </View>
   );
-}
+};
+
+export default ReceiptScreen;
 
 const styles = StyleSheet.create({
   list: { gap: 8, padding: 16 },

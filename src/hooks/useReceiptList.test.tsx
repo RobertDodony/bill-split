@@ -15,7 +15,7 @@ jest.mock('@/db/settlements');
 const mockList = jest.mocked(listReceipts);
 
 /** Shows each section as `title: receipt ids (summary)`. */
-function Sections() {
+const Sections = () => {
   const sections = useReceiptList();
   return (
     <Text>
@@ -26,7 +26,7 @@ function Sections() {
         : 'none'}
     </Text>
   );
-}
+};
 
 describe('useReceiptList', () => {
   beforeEach(() => {

@@ -24,7 +24,7 @@ const paidReceipt = (id: number, createdAt: number): ReceiptWithItems => ({
 });
 
 /** Renders the hook on a route, so focus effects run: what it returns, and buttons to call it. */
-function Balance() {
+const Balance = () => {
   const { balance, openSince, settle, takePhoto: photo } = useOpenBalance();
   return (
     <>
@@ -37,7 +37,7 @@ function Balance() {
       </Pressable>
     </>
   );
-}
+};
 
 describe('useOpenBalance', () => {
   beforeEach(() => {

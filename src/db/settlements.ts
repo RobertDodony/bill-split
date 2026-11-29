@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Receipt, ReceiptItem, ReceiptWithItems, Settlement } from '@/types/receipt';
 
 /** Every receipt not settled yet, oldest first, each with its items in order. */
-export async function getOpenReceiptsWithItems(db: SQLiteDatabase): Promise<ReceiptWithItems[]> {
+export const getOpenReceiptsWithItems = async (db: SQLiteDatabase): Promise<ReceiptWithItems[]> => {
   const receipts = await db.getAllAsync<Receipt>(
     'SELECT * FROM receipts WHERE settlement_id IS NULL ORDER BY created_at, id'
   );
@@ -19,13 +19,13 @@ export async function getOpenReceiptsWithItems(db: SQLiteDatabase): Promise<Rece
   return receipts.map((receipt) =>
     Object.assign(receipt, { items: items.filter((item) => item.receipt_id === receipt.id) })
   );
-}
+};
 
 /**
  * Closes every open receipt as one settlement and returns its id. Returns `null` and creates
  * nothing when there's nothing open to settle.
  */
-export async function settleOpenReceipts(db: SQLiteDatabase): Promise<number | null> {
+export const settleOpenReceipts = async (db: SQLiteDatabase): Promise<number | null> => {
   let settlementId: number | null = null;
   await db.withTransactionAsync(async () => {
     const open = await db.getFirstAsync<{ n: number }>(
@@ -42,9 +42,9 @@ export async function settleOpenReceipts(db: SQLiteDatabase): Promise<number | n
     );
   });
   return settlementId;
-}
+};
 
 /** All settlements, newest first. */
-export function listSettlements(db: SQLiteDatabase) {
+export const listSettlements = (db: SQLiteDatabase) => {
   return db.getAllAsync<Settlement>('SELECT * FROM settlements ORDER BY settled_at DESC, id DESC');
-}
+};

@@ -24,11 +24,11 @@ const receipt = makeReceipt({ id: 7, detected_total: 928 });
 const bread = makeItem({ id: 1, receipt_id: 7, name: 'KENYÉR', price: 599 });
 const milk = makeItem({ id: 2, receipt_id: 7, name: 'TEJ', price: 329, position: 1 });
 
-async function renderLoaded(receiptId = 7) {
+const renderLoaded = async (receiptId = 7) => {
   const hook = await renderHook((id: number) => useReceipt(id), { initialProps: receiptId });
   await waitFor(() => expect(hook.result.current.receipt).not.toBeNull());
   return hook;
-}
+};
 
 describe('useReceipt', () => {
   beforeEach(() => {

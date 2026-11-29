@@ -10,15 +10,15 @@ import { DATABASE_NAME, migrate } from '@/db/migrations';
 void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true });
 
-async function initDatabase(db: SQLiteDatabase) {
+const initDatabase = async (db: SQLiteDatabase) => {
   try {
     await migrate(db);
   } finally {
     SplashScreen.hide();
   }
-}
+};
 
-export default function RootLayout() {
+const RootLayout = () => {
   return (
     <PaperProvider theme={PAPER_THEME}>
       <ThemeProvider value={DarkTheme}>
@@ -31,4 +31,6 @@ export default function RootLayout() {
       </ThemeProvider>
     </PaperProvider>
   );
-}
+};
+
+export default RootLayout;
