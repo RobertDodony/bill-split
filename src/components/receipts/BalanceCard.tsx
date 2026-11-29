@@ -19,7 +19,7 @@ const receiptsLabel = (count: number) => `${count} ${count === 1 ? 'receipt' : '
  * The running balance of the receipts not settled yet: what R and K each owe, who owes whom, and
  * a Settle up button that's enabled once every open receipt is complete.
  */
-export function BalanceCard({ balance, openSince, onSettle }: BalanceCardProps) {
+export const BalanceCard = ({ balance, openSince, onSettle }: BalanceCardProps) => {
   const { receiptCount, completeCount, r, k, net } = balance;
 
   if (receiptCount === 0 || openSince == null) {
@@ -57,7 +57,7 @@ export function BalanceCard({ balance, openSince, onSettle }: BalanceCardProps) 
       </Button>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   card: { gap: 12 },

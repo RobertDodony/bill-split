@@ -11,7 +11,7 @@ export type ScanResult = { receiptId: number; itemCount: number };
  * The full scan pipeline: keep the photo, read its text, parse items and save the receipt. The
  * receipt starts out paid by whoever paid the last one.
  */
-export async function scanReceipt(db: SQLiteDatabase, tempUri: string): Promise<ScanResult> {
+export const scanReceipt = async (db: SQLiteDatabase, tempUri: string): Promise<ScanResult> => {
   const imageUri = await persistReceiptImage(tempUri);
   const lines = await recognizeText(imageUri);
   if (process.env.EXPO_PUBLIC_LOG_OCR === '1') {
@@ -23,4 +23,4 @@ export async function scanReceipt(db: SQLiteDatabase, tempUri: string): Promise<
   const paidBy = await getLastPaidBy(db);
   const receiptId = await createReceipt(db, { imageUri, detectedTotal, paidBy, items });
   return { receiptId, itemCount: items.length };
-}
+};

@@ -32,7 +32,7 @@ const fixtures: ReceiptFixture[] = fs
  * Lays the rows out like OCR output of a slightly rotated photo: every column is a separate line,
  * columns further right sit a little lower, and the lines are not in reading order.
  */
-function simulateOcr(rows: ReceiptFixture['rows']): OcrLine[] {
+const simulateOcr = (rows: ReceiptFixture['rows']): OcrLine[] => {
   const ROW_HEIGHT = 30;
   const ROW_SPACING = 42;
   const COLUMN_WIDTH = 400;
@@ -47,7 +47,7 @@ function simulateOcr(rows: ReceiptFixture['rows']): OcrLine[] {
       })
     )
     .toReversed();
-}
+};
 
 it('has receipt fixtures', () => {
   expect(fixtures.length).toBeGreaterThan(0);

@@ -8,7 +8,7 @@ import type { SplitSummary } from '@/utils/split';
 export type SplitTotalsProps = { split: SplitSummary };
 
 /** What R and K each pay in total once every item is split; until then, the progress. */
-export function SplitTotals({ split }: SplitTotalsProps) {
+export const SplitTotals = ({ split }: SplitTotalsProps) => {
   const { itemCount, splitCount, r, k } = split;
 
   if (itemCount === 0) {
@@ -24,7 +24,7 @@ export function SplitTotals({ split }: SplitTotalsProps) {
   }
 
   return <PersonTotals testID="split-totals" r={r} k={k} />;
-}
+};
 
 const styles = StyleSheet.create({
   progress: { textAlign: 'center', color: COLORS.onSurfaceVariant },

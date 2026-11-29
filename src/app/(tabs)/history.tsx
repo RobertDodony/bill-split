@@ -8,7 +8,7 @@ import { SCREEN_STYLES, TAB_BAR_PADDING } from '@/constants/layout';
 import { COLORS } from '@/constants/theme';
 import { useReceiptList } from '@/hooks/useReceiptList';
 
-export default function HistoryScreen() {
+const HistoryScreen = () => {
   const sections = useReceiptList();
 
   return (
@@ -47,7 +47,9 @@ export default function HistoryScreen() {
       </SafeAreaView>
     </View>
   );
-}
+};
+
+export default HistoryScreen;
 
 const styles = StyleSheet.create({
   title: { paddingHorizontal: 24, paddingVertical: 16 },

@@ -7,14 +7,14 @@ import { COLORS } from '@/constants/theme';
 const nameInput = () => screen.getByLabelText('Item name');
 const priceInput = () => screen.getByLabelText('Item price');
 
-async function renderRow(props: Partial<Parameters<typeof ItemRow>[0]> = {}) {
+const renderRow = async (props: Partial<Parameters<typeof ItemRow>[0]> = {}) => {
   const onChange = jest.fn();
   const onDelete = jest.fn();
   await render(
     <ItemRow name="KENYÉR" price={599} onChange={onChange} onDelete={onDelete} {...props} />
   );
   return { onChange, onDelete };
-}
+};
 
 describe('ItemRow', () => {
   it('shows the name and price', async () => {

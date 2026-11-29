@@ -6,7 +6,7 @@ export const DATABASE_NAME = 'receipts.db';
 export const DATABASE_VERSION = 3;
 
 /** Brings the database schema up to `DATABASE_VERSION`. Safe to run on every app start. */
-export async function migrate(db: SQLiteDatabase) {
+export const migrate = async (db: SQLiteDatabase) => {
   await db.execAsync('PRAGMA foreign_keys = ON;');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const version = row?.user_version ?? 0;
@@ -58,4 +58,4 @@ export async function migrate(db: SQLiteDatabase) {
     `);
   }
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
-}
+};

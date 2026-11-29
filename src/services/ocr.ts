@@ -8,7 +8,7 @@ import type { OcrLine } from '@/types/ocr';
  *
  * `uri` must be a local `file://` URI.
  */
-export async function recognizeText(uri: string): Promise<OcrLine[]> {
+export const recognizeText = async (uri: string): Promise<OcrLine[]> => {
   const result = await recognizeWithMLKit(uri);
   const lines: OcrLine[] = [];
   for (const block of result.blocks) {
@@ -22,4 +22,4 @@ export async function recognizeText(uri: string): Promise<OcrLine[]> {
     }
   }
   return lines;
-}
+};

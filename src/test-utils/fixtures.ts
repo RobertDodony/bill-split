@@ -3,7 +3,7 @@ import type { Receipt, ReceiptItem, ReceiptSummary } from '@/types/receipt';
 /** A fixed local time, so formatted dates are the same in every timezone: 2026. 01. 05. 14:03 */
 export const CREATED_AT = new Date(2026, 0, 5, 14, 3).getTime();
 
-export function makeReceipt(overrides: Partial<Receipt> = {}): Receipt {
+export const makeReceipt = (overrides: Partial<Receipt> = {}): Receipt => {
   return {
     id: 1,
     created_at: CREATED_AT,
@@ -13,13 +13,13 @@ export function makeReceipt(overrides: Partial<Receipt> = {}): Receipt {
     settlement_id: null,
     ...overrides,
   };
-}
+};
 
-export function makeReceiptSummary(overrides: Partial<ReceiptSummary> = {}): ReceiptSummary {
+export const makeReceiptSummary = (overrides: Partial<ReceiptSummary> = {}): ReceiptSummary => {
   return { ...makeReceipt(), item_count: 2, items_total: 1500, ...overrides };
-}
+};
 
-export function makeItem(overrides: Partial<ReceiptItem> = {}): ReceiptItem {
+export const makeItem = (overrides: Partial<ReceiptItem> = {}): ReceiptItem => {
   return {
     id: 1,
     receipt_id: 1,
@@ -29,4 +29,4 @@ export function makeItem(overrides: Partial<ReceiptItem> = {}): ReceiptItem {
     r_share: null,
     ...overrides,
   };
-}
+};

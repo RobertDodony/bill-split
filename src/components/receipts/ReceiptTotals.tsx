@@ -13,7 +13,7 @@ export type ReceiptTotalsProps = {
 };
 
 /** The item total, plus the printed total and a warning when the two disagree. */
-export function ReceiptTotals({ itemCount, total, detectedTotal }: ReceiptTotalsProps) {
+export const ReceiptTotals = ({ itemCount, total, detectedTotal }: ReceiptTotalsProps) => {
   const mismatch = totalsDiffer(detectedTotal, total);
 
   return (
@@ -39,7 +39,7 @@ export function ReceiptTotals({ itemCount, total, detectedTotal }: ReceiptTotals
       )}
     </>
   );
-}
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between' },

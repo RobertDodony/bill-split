@@ -6,24 +6,24 @@ import type { SQLiteDatabase } from 'expo-sqlite';
  * An in-memory SQLite database (Node's built-in `node:sqlite`) behind the subset of the
  * `expo-sqlite` API the app uses, so queries and migrations run against a real SQLite engine.
  */
-export function createTestDatabase(): SQLiteDatabase {
+export const createTestDatabase = (): SQLiteDatabase => {
   const sqlite = new DatabaseSync(':memory:');
 
   const db = {
-    async execAsync(source: string) {
+    execAsync: async (source: string) => {
       sqlite.exec(source);
     },
-    async getFirstAsync(source: string, ...params: SQLInputValue[]) {
+    getFirstAsync: async (source: string, ...params: SQLInputValue[]) => {
       return sqlite.prepare(source).get(...params) ?? null;
     },
-    async getAllAsync(source: string, ...params: SQLInputValue[]) {
+    getAllAsync: async (source: string, ...params: SQLInputValue[]) => {
       return sqlite.prepare(source).all(...params);
     },
-    async runAsync(source: string, ...params: SQLInputValue[]) {
+    runAsync: async (source: string, ...params: SQLInputValue[]) => {
       const result = sqlite.prepare(source).run(...params);
       return { lastInsertRowId: Number(result.lastInsertRowid), changes: Number(result.changes) };
     },
-    async withTransactionAsync(task: () => Promise<void>) {
+    withTransactionAsync: async (task: () => Promise<void>) => {
       sqlite.exec('BEGIN');
       try {
         await task();
@@ -33,10 +33,10 @@ export function createTestDatabase(): SQLiteDatabase {
         throw e;
       }
     },
-    async closeAsync() {
+    closeAsync: async () => {
       sqlite.close();
     },
   };
 
   return db as unknown as SQLiteDatabase;
-}
+};

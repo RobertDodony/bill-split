@@ -8,7 +8,7 @@ const THOUSANDS_SEPARATOR = ' ';
 const THOUSANDS_BOUNDARY = /\B(?=(\d{3})+(?!\d))/g;
 
 /** Turn a price string into a number, handling HU/EU thousand and decimal separators. */
-export function parsePrice(raw: string): number | undefined {
+export const parsePrice = (raw: string): number | undefined => {
   let s = raw.replace(/\s/g, '');
   const lastComma = s.lastIndexOf(',');
   const lastDot = s.lastIndexOf('.');
@@ -30,40 +30,40 @@ export function parsePrice(raw: string): number | undefined {
   }
   const n = Number(s);
   return Number.isFinite(n) ? n : undefined;
-}
+};
 
 /** Parse what the user typed into a price field. Anything unreadable becomes 0. */
-export function parsePriceInput(text: string): number {
+export const parsePriceInput = (text: string): number => {
   return parsePrice(text.replace(/[^\d.,-]/g, '')) ?? 0;
-}
+};
 
 /** Format a price for display, e.g. `4 550` or `12 999,5`. */
-export function formatPrice(value: number): string {
+export const formatPrice = (value: number): string => {
   // hu-HU only groups from five digits up (4550 but 12 999). `useGrouping: 'always'` would fix
   // that, but engines disagree on it, so the grouping is added here the same way everywhere.
   const plain = value.toLocaleString('hu-HU', { maximumFractionDigits: 2, useGrouping: false });
   return plain.replace(THOUSANDS_BOUNDARY, THOUSANDS_SEPARATOR);
-}
+};
 
 /** Format a price as the initial text of an editable field. Zero shows as an empty field. */
-export function formatPriceInput(value: number): string {
+export const formatPriceInput = (value: number): string => {
   return value ? String(value).replace('.', ',') : '';
-}
+};
 
 /** Rounds an amount to two decimals, so sums like 0.1 + 0.2 come out as 0.3. */
-export function roundMoney(value: number): number {
+export const roundMoney = (value: number): number => {
   return Math.round(value * 100) / 100;
-}
+};
 
 /** Adds up item prices, rounded to two decimals so float noise never reaches the screen. */
-export function sumPrices(items: readonly { price: number }[]): number {
+export const sumPrices = (items: readonly { price: number }[]): number => {
   return roundMoney(items.reduce((sum, item) => sum + item.price, 0));
-}
+};
 
 /** True when the total printed on the receipt doesn't match the sum of its items. */
-export function totalsDiffer(
+export const totalsDiffer = (
   detectedTotal: number | null | undefined,
   itemsTotal: number
-): boolean {
+): boolean => {
   return detectedTotal != null && Math.abs(detectedTotal - itemsTotal) > TOTAL_TOLERANCE;
-}
+};

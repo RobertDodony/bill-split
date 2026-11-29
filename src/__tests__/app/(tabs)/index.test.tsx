@@ -9,7 +9,7 @@ jest.mock('@/hooks/useOpenBalance');
 
 const EMPTY = { receiptCount: 0, completeCount: 0, r: 0, k: 0, net: 0 };
 
-function mockScanScreen(overrides: Partial<ReturnType<typeof useOpenBalance>> = {}) {
+const mockScanScreen = (overrides: Partial<ReturnType<typeof useOpenBalance>> = {}) => {
   const value: ReturnType<typeof useOpenBalance> = {
     busy: false,
     takePhoto: jest.fn(),
@@ -21,7 +21,7 @@ function mockScanScreen(overrides: Partial<ReturnType<typeof useOpenBalance>> = 
   };
   jest.mocked(useOpenBalance).mockReturnValue(value);
   return value;
-}
+};
 
 const renderScreen = () => renderRouter({ index: ScanScreen });
 

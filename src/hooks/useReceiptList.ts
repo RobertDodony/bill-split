@@ -10,7 +10,7 @@ import { groupHistory, type HistorySection } from '@/utils/history';
  * All saved receipts grouped for the history list: the open ones, then one section per
  * settlement. Reloaded whenever the screen gains focus.
  */
-export function useReceiptList(): HistorySection[] {
+export const useReceiptList = (): HistorySection[] => {
   const db = useSQLiteContext();
   const [sections, setSections] = useState<HistorySection[]>([]);
 
@@ -23,4 +23,4 @@ export function useReceiptList(): HistorySection[] {
   );
 
   return sections;
-}
+};

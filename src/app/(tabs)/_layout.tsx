@@ -1,5 +1,7 @@
 import { AppTabs } from '@/components/navigation/AppTabs';
 
-export default function TabLayout() {
+const TabLayout = () => {
   return <AppTabs />;
-}
+};
+
+export default TabLayout;

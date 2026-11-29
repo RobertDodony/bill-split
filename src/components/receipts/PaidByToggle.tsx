@@ -13,7 +13,7 @@ export type PaidByToggleProps = {
 };
 
 /** Picks who paid a receipt, R or K. Neither is selected until one is picked. */
-export function PaidByToggle({ value, onChange }: PaidByToggleProps) {
+export const PaidByToggle = ({ value, onChange }: PaidByToggleProps) => {
   const handleChange = (next: Person | typeof NO_PAYER) => {
     if (next !== NO_PAYER) {
       onChange(next);
@@ -34,7 +34,7 @@ export function PaidByToggle({ value, onChange }: PaidByToggleProps) {
       />
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },

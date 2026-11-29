@@ -11,7 +11,7 @@ import { canSettle, summarizeBalance } from '@/utils/balance';
  * The data behind the Scan tab: the running balance of every receipt not settled yet, reloaded
  * whenever the tab gains focus, the settle-up that closes them, and the receipt scanner.
  */
-export function useOpenBalance() {
+export const useOpenBalance = () => {
   const db = useSQLiteContext();
   const scanner = useReceiptScanner();
   const [receipts, setReceipts] = useState<ReceiptWithItems[]>([]);
@@ -45,4 +45,4 @@ export function useOpenBalance() {
     openSince: receipts.at(0)?.created_at ?? null,
     settle,
   };
-}
+};

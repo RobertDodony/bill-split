@@ -12,9 +12,9 @@ const pickerOptions: ImagePicker.ImagePickerOptions = {
 };
 
 /** The photo that was taken or picked, or `null` if the picker was closed without one. */
-function photoUri(result: ImagePicker.ImagePickerResult): string | null {
+const photoUri = (result: ImagePicker.ImagePickerResult): string | null => {
   return result.canceled ? null : (result.assets[0]?.uri ?? null);
-}
+};
 
 export type ReceiptScannerOptions = {
   /**
@@ -25,7 +25,7 @@ export type ReceiptScannerOptions = {
 };
 
 /** Photo capture/pick for receipts. Scans the photo and opens the new receipt when it's done. */
-export function useReceiptScanner({ replace = false }: ReceiptScannerOptions = {}) {
+export const useReceiptScanner = ({ replace = false }: ReceiptScannerOptions = {}) => {
   const db = useSQLiteContext();
   const [busy, setBusy] = useState(false);
 
@@ -73,4 +73,4 @@ export function useReceiptScanner({ replace = false }: ReceiptScannerOptions = {
   };
 
   return { busy, takePhoto, pickPhoto };
-}
+};

@@ -13,25 +13,25 @@ export type HistorySection = {
 };
 
 /** Net balance of a group of receipts, with each receipt's items picked out of `items`. */
-function netOf(receipts: readonly ReceiptSummary[], items: readonly ReceiptItem[]): number {
+const netOf = (receipts: readonly ReceiptSummary[], items: readonly ReceiptItem[]): number => {
   return summarizeBalance(
     receipts.map((receipt) => ({
       paid_by: receipt.paid_by,
       items: items.filter((item) => item.receipt_id === receipt.id),
     }))
   ).net;
-}
+};
 
 /**
  * Groups receipts for the history list: the open ones first, then one section per settlement.
  * Receipts and settlements keep the order they come in (newest first, from the db). Settlements
  * whose receipts have all been deleted are left out.
  */
-export function groupHistory(
+export const groupHistory = (
   receipts: readonly ReceiptSummary[],
   items: readonly ReceiptItem[],
   settlements: readonly Settlement[]
-): HistorySection[] {
+): HistorySection[] => {
   const open = receipts.filter((receipt) => receipt.settlement_id == null);
   const openSection: HistorySection[] = open.length
     ? [{ key: 'open', title: 'Open', summary: describeNet(netOf(open, items)), data: open }]
@@ -50,4 +50,4 @@ export function groupHistory(
     .filter((section) => section.data.length > 0);
 
   return [...openSection, ...settledSections];
-}
+};

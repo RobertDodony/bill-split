@@ -17,7 +17,7 @@ export type ItemRowProps = ItemFields & {
 };
 
 /** An editable receipt line: name, price and a delete button, with optional content below. */
-export function ItemRow({ name, price, onChange, onDelete, active, children }: ItemRowProps) {
+export const ItemRow = ({ name, price, onChange, onDelete, active, children }: ItemRowProps) => {
   const [nameText, setNameText] = useState(name);
   const [priceText, setPriceText] = useState(formatPriceInput(price));
 
@@ -63,7 +63,7 @@ export function ItemRow({ name, price, onChange, onDelete, active, children }: I
       {children}
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   card: {

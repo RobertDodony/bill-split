@@ -8,7 +8,7 @@ import { COLORS } from '@/constants/theme';
 import { useOpenBalance } from '@/hooks/useOpenBalance';
 import { describeNet } from '@/utils/balance';
 
-export default function ScanScreen() {
+const ScanScreen = () => {
   const { busy, takePhoto, pickPhoto, balance, openSince, settle } = useOpenBalance();
 
   const confirmSettle = () => {
@@ -53,7 +53,9 @@ export default function ScanScreen() {
       </SafeAreaView>
     </View>
   );
-}
+};
+
+export default ScanScreen;
 
 const styles = StyleSheet.create({
   content: { gap: 24, paddingHorizontal: 24, paddingBottom: TAB_BAR_PADDING },

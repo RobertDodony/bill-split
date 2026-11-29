@@ -10,7 +10,7 @@ export type NewReceipt = {
 };
 
 /** Inserts a receipt and its items in one transaction and returns the new receipt id. */
-export async function createReceipt(db: SQLiteDatabase, data: NewReceipt): Promise<number> {
+export const createReceipt = async (db: SQLiteDatabase, data: NewReceipt): Promise<number> => {
   let id = 0;
   await db.withTransactionAsync(async () => {
     const res = await db.runAsync(
@@ -34,56 +34,56 @@ export async function createReceipt(db: SQLiteDatabase, data: NewReceipt): Promi
     }
   });
   return id;
-}
+};
 
 /** All receipts, newest first, with their item count and item total. */
-export function listReceipts(db: SQLiteDatabase) {
+export const listReceipts = (db: SQLiteDatabase) => {
   return db.getAllAsync<ReceiptSummary>(`
     SELECT r.*, COUNT(i.id) AS item_count, ROUND(COALESCE(SUM(i.price), 0), 2) AS items_total
     FROM receipts r LEFT JOIN items i ON i.receipt_id = r.id
     GROUP BY r.id
     ORDER BY r.created_at DESC
   `);
-}
+};
 
-export function getReceipt(db: SQLiteDatabase, id: number) {
+export const getReceipt = (db: SQLiteDatabase, id: number) => {
   return db.getFirstAsync<Receipt>('SELECT * FROM receipts WHERE id = ?', id);
-}
+};
 
-export async function setPaidBy(db: SQLiteDatabase, receiptId: number, person: Person) {
+export const setPaidBy = async (db: SQLiteDatabase, receiptId: number, person: Person) => {
   await db.runAsync('UPDATE receipts SET paid_by = ? WHERE id = ?', person, receiptId);
-}
+};
 
 /**
  * Who paid the most recent receipt that has a payer, or `null` if none does. New receipts start
  * with this payer, since the same person tends to pay several bills in a row.
  */
-export async function getLastPaidBy(db: SQLiteDatabase): Promise<Person | null> {
+export const getLastPaidBy = async (db: SQLiteDatabase): Promise<Person | null> => {
   const row = await db.getFirstAsync<{ paid_by: Person }>(
     'SELECT paid_by FROM receipts WHERE paid_by IS NOT NULL ORDER BY created_at DESC, id DESC'
   );
   return row?.paid_by ?? null;
-}
+};
 
 /** Deletes a receipt. Its items are removed by the `ON DELETE CASCADE` foreign key. */
-export async function deleteReceipt(db: SQLiteDatabase, id: number) {
+export const deleteReceipt = async (db: SQLiteDatabase, id: number) => {
   await db.runAsync('DELETE FROM receipts WHERE id = ?', id);
-}
+};
 
-export function getItems(db: SQLiteDatabase, receiptId: number) {
+export const getItems = (db: SQLiteDatabase, receiptId: number) => {
   return db.getAllAsync<ReceiptItem>(
     'SELECT * FROM items WHERE receipt_id = ? ORDER BY position, id',
     receiptId
   );
-}
+};
 
 /** Every item of every receipt, grouped by receipt and in item order. */
-export function listAllItems(db: SQLiteDatabase) {
+export const listAllItems = (db: SQLiteDatabase) => {
   return db.getAllAsync<ReceiptItem>('SELECT * FROM items ORDER BY receipt_id, position, id');
-}
+};
 
 /** Appends an empty item to the end of a receipt and returns it. */
-export async function addItem(db: SQLiteDatabase, receiptId: number): Promise<ReceiptItem> {
+export const addItem = async (db: SQLiteDatabase, receiptId: number): Promise<ReceiptItem> => {
   const max = await db.getFirstAsync<{ pos: number | null }>(
     'SELECT MAX(position) AS pos FROM items WHERE receipt_id = ?',
     receiptId
@@ -104,17 +104,17 @@ export async function addItem(db: SQLiteDatabase, receiptId: number): Promise<Re
     position,
     r_share: null,
   };
-}
+};
 
-export async function updateItem(db: SQLiteDatabase, id: number, fields: ItemFields) {
+export const updateItem = async (db: SQLiteDatabase, id: number, fields: ItemFields) => {
   await db.runAsync(
     'UPDATE items SET name = ?, price = ? WHERE id = ?',
     fields.name,
     fields.price,
     id
   );
-}
+};
 
-export async function deleteItem(db: SQLiteDatabase, id: number) {
+export const deleteItem = async (db: SQLiteDatabase, id: number) => {
   await db.runAsync('DELETE FROM items WHERE id = ?', id);
-}
+};
