@@ -65,6 +65,9 @@ Don't add ESLint or Prettier. Disable an oxlint rule only with an
 - Use named exports. Default exports are only for route files in `src/app/` and config files.
 - Import project code through the `@/` alias (`@/utils/price`), not relative `../` paths. Import
   order is handled by `yarn fmt`.
+- The app runs on Hermes, not Node, so tests passing doesn't prove a newer built-in exists on the
+  phone. Prefer long-supported APIs over recent ones (`map`/`filter` over `Map.groupBy`, a sort in
+  SQL over `toSorted`, own formatting over `useGrouping: 'always'`).
 - Mark promises you deliberately don't await with `void` (`void db.getItems(...).then(...)`).
 - Give exported functions a short `/** */` comment when the name doesn't say everything. Comments
   explain why, not what.
@@ -90,7 +93,14 @@ Code is layered; each layer only calls the ones below it.
   Use `?` placeholders, never string-interpolated values.
 - **Money**: prices are numbers in forints (HUF), possibly with decimals. Parse with `parsePrice` /
   `parsePriceInput`, display with `formatPrice`, compare totals with `totalsDiffer` (it absorbs
-  floating-point noise). Dates are stored as ms since epoch and shown with `formatDate`.
+  floating-point noise). Dates are stored as ms since epoch and shown with `formatDate` (or
+  `formatDay` without the time).
+- **Balances** (`src/utils/balance.ts`): who paid a receipt is owed the other person's part of
+  it. Work out totals and who owes whom with `summarizeBalance`, decide what's finished with
+  `isReceiptComplete` / `canSettle`, and word it with `describeNet` / `describeSettlement`;
+  don't recompute them elsewhere. Receipts with no `settlement_id` are open.
+- **Hooks**: a screen calls one hook. When it also needs another hook (the scanner), use that
+  hook inside the screen's hook and pass its values on, as `useReceipt` and `useOpenBalance` do.
 - **Receipt parsing** (`src/utils/parseReceipt.ts`): changes must keep `fixtures/receipts/` passing;
   add a fixture for each new receipt layout (see `fixtures/receipts/README.md`).
 

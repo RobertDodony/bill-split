@@ -6,6 +6,13 @@ and K, one item at a time, with a slider. The app remembers each item's split fo
 an item with the same name shows up, and keeps a history of scanned receipts in a local SQLite
 database.
 
+Each receipt records who paid it, R or K; a new scan starts with whoever paid the last one. Once
+a receipt is paid for and fully split, "Scan next receipt" opens the camera for the next one, so
+a pile of receipts can be gone through in one sitting. The Scan tab keeps a running balance of
+every receipt not settled yet: what R and K each spent and who owes whom. "Settle up" (enabled
+once every open receipt is finished) closes them as one settlement, and the balance starts again
+from zero. History lists the open receipts first, then each past settlement with who paid whom.
+
 Receipt scanning needs the native modules in a [development build](https://docs.expo.dev/develop/development-builds/introduction/);
 it does not work in Expo Go. The app targets Android only.
 
@@ -38,13 +45,15 @@ src/
   app/                 Routes only (Expo Router). Every file here is a screen or a layout.
   components/
     navigation/        App-level navigation (tab bar)
-    receipts/          Receipt-specific UI (item row, split slider, history row, totals)
+    receipts/          Receipt-specific UI (item row, split slider, paid-by toggle, totals,
+                       balance card, history row)
   constants/           The Paper theme and colors, shared screen styles and sizes
-  db/                  SQLite schema migrations and queries
+  db/                  SQLite schema migrations and queries (receipts, splits, settlements)
   hooks/               React hooks: the data and logic behind each screen
   services/            Device integrations: OCR, image storage, the scan pipeline
   types/               Shared TypeScript types
-  utils/               Pure functions: price/date formatting, receipt text parsing, splitting
+  utils/               Pure functions: price/date formatting, receipt text parsing, splitting,
+                       balances (who owes whom) and grouping the history
   test-utils/          Test helpers (in-memory SQLite, fixtures, queries)
   __tests__/app/       Tests for routes (they can't live inside src/app)
 fixtures/receipts/     Real receipt photos with their expected parse results (see its README)
@@ -58,8 +67,9 @@ Conventions (the full coding guidelines are in [AGENTS.md](AGENTS.md)):
 - Components are `PascalCase.tsx` with a named export; hooks are `useSomething.ts`; other
   modules are `camelCase.ts`.
 - Code is layered: screens → hooks → services/db → utils. Screens stay thin. Data loading and
-  side effects live in hooks (`useReceipt`, `useReceiptList`, `useReceiptScanner`), so they can
-  be tested on their own.
+  side effects live in hooks (`useReceipt`, `useReceiptList`, `useOpenBalance`,
+  `useReceiptScanner`), so they can be tested on their own. Each screen calls one hook; a hook
+  that needs the scanner uses `useReceiptScanner` inside it and passes it on.
 - UI components come from [React Native Paper](https://callstack.github.io/react-native-paper/)
   (Material 3), themed in `src/constants/theme.ts`. Layout uses plain React Native views styled
   with `StyleSheet.create`.
