@@ -95,6 +95,10 @@ describe('sumPrices', () => {
   it('is 0 for no items', () => {
     expect(sumPrices([])).toBe(0);
   });
+
+  it('drops floating-point noise from decimal prices', () => {
+    expect(sumPrices([{ price: 1299.9 }, { price: 450.3 }, { price: 89.9 }])).toBe(1840.1);
+  });
 });
 
 describe('totalsDiffer', () => {

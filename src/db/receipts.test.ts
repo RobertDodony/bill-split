@@ -115,6 +115,20 @@ describe('receipts db', () => {
       ]);
     });
 
+    it('rounds the item total to two decimals', async () => {
+      await createReceipt(db, {
+        imageUri: null,
+        items: [
+          { name: 'A', price: 1299.9 },
+          { name: 'B', price: 450.3 },
+          { name: 'C', price: 89.9 },
+        ],
+      });
+
+      const [receipt] = await listReceipts(db);
+      expect(receipt!.items_total).toBe(1840.1);
+    });
+
     it('is empty without receipts', async () => {
       expect(await listReceipts(db)).toEqual([]);
     });

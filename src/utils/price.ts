@@ -55,8 +55,9 @@ export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** Adds up item prices, rounded to two decimals so float noise never reaches the screen. */
 export function sumPrices(items: readonly { price: number }[]): number {
-  return items.reduce((sum, item) => sum + item.price, 0);
+  return roundMoney(items.reduce((sum, item) => sum + item.price, 0));
 }
 
 /** True when the total printed on the receipt doesn't match the sum of its items. */

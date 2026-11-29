@@ -39,7 +39,7 @@ export async function createReceipt(db: SQLiteDatabase, data: NewReceipt): Promi
 /** All receipts, newest first, with their item count and item total. */
 export function listReceipts(db: SQLiteDatabase) {
   return db.getAllAsync<ReceiptSummary>(`
-    SELECT r.*, COUNT(i.id) AS item_count, COALESCE(SUM(i.price), 0) AS items_total
+    SELECT r.*, COUNT(i.id) AS item_count, ROUND(COALESCE(SUM(i.price), 0), 2) AS items_total
     FROM receipts r LEFT JOIN items i ON i.receipt_id = r.id
     GROUP BY r.id
     ORDER BY r.created_at DESC
