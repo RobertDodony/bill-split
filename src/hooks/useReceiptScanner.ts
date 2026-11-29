@@ -47,9 +47,10 @@ export function useReceiptScanner({ replace = false }: ReceiptScannerOptions = {
       }
     } catch (e) {
       Alert.alert('Something went wrong', e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
     }
+    // Not in a `finally`: the React Compiler can't compile one and would skip this whole hook.
+    // The catch above handles every error, so this still always runs.
+    setBusy(false);
   };
 
   const takePhoto = async () => {
