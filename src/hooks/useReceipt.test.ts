@@ -17,7 +17,7 @@ jest.mock('@/hooks/useReceiptScanner');
 
 const db = jest.mocked(receiptsDb);
 const mockScanner = jest.mocked(useReceiptScanner);
-const takePhoto = jest.fn();
+const scan = jest.fn();
 const splits = jest.mocked(splitsDb);
 
 const receipt = makeReceipt({ id: 7, detected_total: 928 });
@@ -35,7 +35,7 @@ describe('useReceipt', () => {
     db.getReceipt.mockResolvedValue(receipt);
     db.getItems.mockResolvedValue([bread, milk]);
     splits.getSplitMemory.mockResolvedValue(new Map());
-    mockScanner.mockReturnValue({ busy: false, takePhoto, pickPhoto: jest.fn() });
+    mockScanner.mockReturnValue({ busy: false, scan });
   });
 
   it('loads the receipt and its items', async () => {
@@ -163,11 +163,11 @@ describe('useReceipt', () => {
       await act(() => result.current.scanNext());
 
       expect(mockScanner).toHaveBeenCalledWith({ replace: true });
-      expect(takePhoto).toHaveBeenCalled();
+      expect(scan).toHaveBeenCalled();
     });
 
     it('is scanning while the scanner is busy', async () => {
-      mockScanner.mockReturnValue({ busy: true, takePhoto, pickPhoto: jest.fn() });
+      mockScanner.mockReturnValue({ busy: true, scan });
       const { result } = await renderLoaded();
 
       expect(result.current.scanning).toBe(true);

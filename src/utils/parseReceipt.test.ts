@@ -147,6 +147,26 @@ describe('parseReceiptRows', () => {
       ]);
     });
 
+    it('keeps a weighed item’s name across its tare row', () => {
+      expect(
+        items([
+          'C00 Dísztök ldg.',
+          '0,176 kg - 0,004 kg Tára',
+          '0,172 kg * 599 Ft/kg 103',
+          'B00 Sóspálcika 45g 139',
+        ])
+      ).toEqual([
+        { name: 'Dísztök ldg', price: 103 },
+        { name: 'Sóspálcika 45g', price: 139 },
+      ]);
+    });
+
+    it('reads a weighed item whose kg OCR read as kø', () => {
+      expect(
+        items(['C00 Dísztök ldg.', '0.176 kø -0,004 kg Tára', '0.172 kø x 599 Ft/kg 103'])
+      ).toEqual([{ name: 'Dísztök ldg', price: 103 }]);
+    });
+
     it('skips a quantity row that has no name above it', () => {
       expect(items(['2 DB X 255 Ft', 'ISANA 510'])).toEqual([{ name: 'ISANA', price: 510 }]);
     });
@@ -218,7 +238,7 @@ describe('parseReceiptRows', () => {
 
     it('stops at a payment line when the total row was not readable', () => {
       expect(
-        parseReceiptRows(['KENYÉR 599', 'WYZESEN; [01 Ft', 'VISA: 599 Ft', 'TID 1234 5678'])
+        parseReceiptRows(['KENYÉR 599', 'WYZESEN; [01 Ft', 'VISA: 1 000 Ft', 'TID 1234 5678'])
       ).toEqual({
         items: [{ name: 'KENYÉR', price: 599 }],
         detectedTotal: undefined,
@@ -249,6 +269,53 @@ describe('parseReceiptRows', () => {
       expect(result).toEqual({ items: [{ name: 'KENYÉR', price: 599 }], detectedTotal: undefined });
     });
 
+    it('reads the first amount below the line under the items as the total', () => {
+      expect(
+        parseReceiptRows(['KENYÉR 599', '-------', 'SZSEN: 599 Ft', 'BANKKÁRTYA: 599 Ft'])
+      ).toEqual({ items: [{ name: 'KENYÉR', price: 599 }], detectedTotal: 599 });
+    });
+
+    it('does not end the items at the line under the column headings', () => {
+      expect(parseReceiptRows(['Menny. Me. Egységár Érték', '-------', 'KENYÉR 599'])).toEqual({
+        items: [{ name: 'KENYÉR', price: 599 }],
+        detectedTotal: undefined,
+      });
+    });
+
+    it('takes the payments for the total when the total row is misread and they match the items', () => {
+      const result = (total: string) =>
+        parseReceiptRows(['KENYÉR 599', 'TEJ 351', '-------', total, 'BANKKÁRTYA: 950 Ft']);
+      expect(result('SZSEN: 352 Ft')).toEqual({
+        items: [
+          { name: 'KENYÉR', price: 599 },
+          { name: 'TEJ', price: 351 },
+        ],
+        detectedTotal: 950,
+      });
+      expect(result('WYZESEN; [01 Ft').detectedTotal).toBe(950);
+    });
+
+    it('adds up payments split over several methods, with amounts on the row below', () => {
+      expect(
+        parseReceiptRows([
+          'KENYÉR 1 000',
+          'ÖSSZESEN: 100 Ft',
+          'Göngyöleg: 400 Ft',
+          'BANKKÁRTYA:',
+          '600 Ft',
+        ]).detectedTotal
+      ).toBe(1000);
+    });
+
+    it('keeps the printed total when the payments do not match the items either', () => {
+      expect(
+        parseReceiptRows(['KENYÉR 599', 'ÖSSZESEN: 352 Ft', 'BANKKÁRTYA: 3 452 Ft']).detectedTotal
+      ).toBe(352);
+      expect(parseReceiptRows(['KENYÉR 599', '-------', 'VISA: 1 000 Ft']).detectedTotal).toBe(
+        undefined
+      );
+    });
+
     it('reads a later total keyword that has the amount', () => {
       expect(parseReceiptRows(['TOTAL', 'TOTAL 500']).detectedTotal).toBe(500);
     });
@@ -259,6 +326,9 @@ describe('parseReceiptRows', () => {
         'Termékek összesen: 928 Ft',
         '0SSZESEN 928',
         'ÖSSZESFN: 928',
+        '(SSZESEN: 928 Ft',
+        'SESEN: 928 Ft',
+        'SZSEN: 928 Ft',
       ]) {
         expect(parseReceiptRows(['KENYÉR 599', total, 'TEJ 329'])).toEqual({
           items: [{ name: 'KENYÉR', price: 599 }],

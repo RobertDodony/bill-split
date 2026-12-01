@@ -1,6 +1,6 @@
 import type { OcrLine } from '@/types/ocr';
 import type { ItemFields, ParsedReceipt } from '@/types/receipt';
-import { parsePrice } from '@/utils/price';
+import { parsePrice, roundMoney, sumPrices, totalsDiffer } from '@/utils/price';
 
 /*
  * Hungarian receipts print the shop's details, then a "NYUGTA" (receipt) heading, then the
@@ -24,6 +24,12 @@ const TOTAL_KEYWORDS = ['OSSZESEN', 'OSSZEG', 'FIZETENDO', 'TOTAL'];
  * even after a VAT code or a misread letter (`B00 ÖSSZESEN`, `0SSZESEN`).
  */
 const TOTAL_WORD = 'OSSZESEN';
+
+/**
+ * OCR often loses the first letters of the large, narrow ÖSSZESEN (`SESEN`, `SZSEN`), so a word
+ * close to one of its endings this long or longer counts too.
+ */
+const TOTAL_WORD_MIN_ENDING = 6;
 
 /** Payment lines follow the total. Reaching one means the total row was missed: stop there. */
 const PAYMENT_KEYWORDS = [
@@ -71,6 +77,9 @@ const SKIP_KEYWORDS = [
 /** How many rows below a total keyword the amount may be printed (Rossmann prints it below). */
 const TOTAL_AMOUNT_LOOKAHEAD = 2;
 
+/** How many rows below the total to look for payment rows. */
+const PAYMENT_LOOKAHEAD = 4;
+
 /** `1 299`, `1.299`, `1 299,50` or `1299`, `12,5`, `3.50`. */
 const AMOUNT = String.raw`\d{1,3}(?:[ .]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?`;
 
@@ -83,8 +92,20 @@ const PRICE_AT_END = new RegExp(
   'i'
 );
 
+/** A quantity and unit, after `normalize()`. OCR sometimes reads `kg` as `kø`. */
+const QUANTITY_UNIT = String.raw`\d+(?:[.,]\d+)?\s*(?:DB|K[GØ]|G|L|CS|PCS)`;
+
 /** A quantity line such as `0,712 KG * 399 Ft/KG 284` or `2 DB X 255 Ft`. */
-const QUANTITY = /\d+(?:[.,]\d+)?\s*(?:DB|KG|G|L|CS|PCS)\.?\s*[X×*]\s*\d/;
+const QUANTITY = new RegExp(String.raw`${QUANTITY_UNIT}\.?\s*[X×*]\s*\d`);
+
+/**
+ * A row that starts with a quantity and unit, such as the tare line of a weighed item
+ * (`0,176 kg - 0,004 kg Tára`). Without a price it is a detail of the item named above.
+ */
+const QUANTITY_AT_START = new RegExp(`^${QUANTITY_UNIT}(?![A-Z])`);
+
+/** A line drawn across the receipt (`-------`). Below the items it marks where they end. */
+const SEPARATOR = /^[-–—=_]{5,}$/;
 
 /** The VAT code some shops print before the name (`B00 Trappista`), including common misreads. */
 const LEADING_VAT_CODE = /^[A-E(][0OÓÖŐQUÚŰ]{1,3}\s+/;
@@ -138,12 +159,19 @@ const isHeading = (row: string) => {
     .some((word) => withinOneEdit(word, HEADING));
 };
 
+/** True if `word` is `TOTAL_WORD`, or what OCR left of it (see `TOTAL_WORD_MIN_ENDING`). */
+const isTotalWord = (word: string) => {
+  for (let start = 0; TOTAL_WORD.length - start >= TOTAL_WORD_MIN_ENDING; start++) {
+    if (withinOneEdit(word, TOTAL_WORD.slice(start))) {
+      return true;
+    }
+  }
+  return false;
+};
+
 /** True if the row holds the total: it starts with a total keyword or contains `TOTAL_WORD`. */
 const isTotalRow = (key: string) => {
-  return (
-    startsWithKeyword(key, TOTAL_KEYWORDS) ||
-    key.split(/[^A-Z]+/).some((word) => withinOneEdit(word, TOTAL_WORD))
-  );
+  return startsWithKeyword(key, TOTAL_KEYWORDS) || key.split(/[^A-Z]+/).some(isTotalWord);
 };
 
 /** Index of the first row that holds items: below the heading, else below the tax number. */
@@ -185,40 +213,146 @@ const isMostlyLetters = (text: string) => {
   return letters >= 2 && letters >= text.replace(/\s/g, '').length * 0.4;
 };
 
+/** A name-only row followed directly by another item: OCR missed its price. */
+type Unpriced = { name: string; index: number };
+
+/**
+ * The total paid in the payment rows at the top of `rows` (`BANKKÁRTYA: 3 452 Ft`), added up when
+ * split over several methods, or `undefined` if there are none.
+ */
+const readPaid = (rows: string[]): number | undefined => {
+  const amounts: number[] = [];
+  for (const [index, row] of rows.slice(0, PAYMENT_LOOKAHEAD).entries()) {
+    if (!startsWithKeyword(normalize(row), PAYMENT_KEYWORDS)) {
+      continue;
+    }
+    // The amount is at the end of the row, or alone on the row below it (Rossmann).
+    const below = splitRow(rows[index + 1] ?? '');
+    const amount = splitRow(row).price ?? (below.name ? undefined : below.price);
+    if (amount !== undefined) {
+      amounts.push(amount);
+    }
+  }
+  if (amounts.length === 0) {
+    return undefined;
+  }
+  return roundMoney(amounts.reduce((sum, amount) => sum + amount, 0));
+};
+
+/**
+ * Picks the total to report. OCR misreads the large ÖSSZESEN row more often than the small payment
+ * rows below it, so when the printed total doesn't match the items but the payments do, the
+ * payments win. Two readings agreeing is stronger evidence than one.
+ */
+const confirmTotal = (
+  items: ItemFields[],
+  printed: number | undefined,
+  paid: number | undefined
+) => {
+  const itemsSum = sumPrices(items);
+  if (printed !== undefined && !totalsDiffer(printed, itemsSum)) {
+    return printed;
+  }
+  if (paid === undefined || totalsDiffer(paid, itemsSum)) {
+    return printed;
+  }
+  return paid;
+};
+
+/**
+ * OCR sometimes misses a short price entirely (the `50` of a bottle deposit), leaving a name with
+ * no price before the next item. When exactly one item lacks its price and the printed total and
+ * the payments agree, its price is what the total has left over.
+ */
+const fillMissingPrice = (
+  items: ItemFields[],
+  unpriced: Unpriced[],
+  printed: number | undefined,
+  paid: number | undefined
+): ItemFields[] => {
+  const missing = unpriced.length === 1 ? unpriced.at(0) : undefined;
+  if (!missing || printed === undefined || paid === undefined || totalsDiffer(paid, printed)) {
+    return items;
+  }
+  const price = roundMoney(printed - sumPrices(items));
+  // Nothing left over: the name row was something else, such as the first half of a wrapped name.
+  if (price <= 0) {
+    return items;
+  }
+  return [
+    ...items.slice(0, missing.index),
+    { name: missing.name, price },
+    ...items.slice(missing.index),
+  ];
+};
+
+/** The parse result, with the printed total checked against the payment rows that follow it. */
+const withTotal = (
+  items: ItemFields[],
+  unpriced: Unpriced[],
+  printed: number | undefined,
+  paymentRows: string[]
+): ParsedReceipt => {
+  const paid = readPaid(paymentRows);
+  const allItems = fillMissingPrice(items, unpriced, printed, paid);
+  return { items: allItems, detectedTotal: confirmTotal(allItems, printed, paid) };
+};
+
 /** Turn visual rows of text into line items and the printed total, if any. */
 export const parseReceiptRows = (rows: string[]): ParsedReceipt => {
   const items: ItemFields[] = [];
+  const unpriced: Unpriced[] = [];
   /** A name-only row whose price may be on the next row. */
   let pendingName: string | undefined;
   /** Rows left to find the amount of a total printed without one. */
   let totalLookahead = 0;
+  const itemRows = rows.slice(findItemsStart(rows));
 
-  for (const row of rows.slice(findItemsStart(rows))) {
+  for (const [index, row] of itemRows.entries()) {
     const key = normalize(row);
     const { name, price } = splitRow(row);
 
     if (isTotalRow(key)) {
       if (price !== undefined) {
-        return { items, detectedTotal: price };
+        return withTotal(items, unpriced, price, itemRows.slice(index + 1));
       }
       totalLookahead = TOTAL_AMOUNT_LOOKAHEAD;
       continue;
     }
     if (totalLookahead > 0) {
-      if (price !== undefined && !name) {
-        return { items, detectedTotal: price };
+      if (startsWithKeyword(key, PAYMENT_KEYWORDS)) {
+        return withTotal(items, unpriced, undefined, itemRows.slice(index));
+      }
+      if (price !== undefined) {
+        // Any amount here is the total, even if OCR garbled its keyword (`SZSEN: 3 452 Ft`).
+        return withTotal(items, unpriced, price, itemRows.slice(index + 1));
       }
       if (--totalLookahead === 0) {
         break;
       }
       continue;
     }
+    if (SEPARATOR.test(row.replace(/\s/g, ''))) {
+      // A line under the items ends them; the total follows. The line under the column headings
+      // comes before any item, so it doesn't count.
+      if (items.length > 0) {
+        totalLookahead = TOTAL_AMOUNT_LOOKAHEAD;
+      }
+      pendingName = undefined;
+      continue;
+    }
     if (startsWithKeyword(key, PAYMENT_KEYWORDS)) {
-      break;
+      // The total row was missed entirely; the payment may still confirm the items.
+      return withTotal(items, unpriced, undefined, itemRows.slice(index));
     }
 
     if (hasKeyword(key, SKIP_KEYWORDS) || row.trimStart().startsWith('[')) {
       pendingName = undefined;
+      continue;
+    }
+
+    if (price === undefined && QUANTITY_AT_START.test(key)) {
+      // A tare or weight line between a weighed item's name and its price row: keep the name.
       continue;
     }
 
@@ -239,6 +373,9 @@ export const parseReceiptRows = (rows: string[]): ParsedReceipt => {
     }
 
     if (cleaned && isMostlyLetters(cleaned)) {
+      if (pendingName) {
+        unpriced.push({ name: pendingName, index: items.length });
+      }
       items.push({ name: cleaned, price });
     } else if (!cleaned && pendingName) {
       // Wrapped line: the price alone on the row below the name.

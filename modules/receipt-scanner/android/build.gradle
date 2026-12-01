@@ -1,0 +1,25 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.receiptscanner'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.receiptscanner"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Text Recognition v2, Latin script. The bundled model ships inside the APK, so OCR works
+  // offline from the first launch, with no Play services download to wait for.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  // Document Scanner: Google's scanner UI and models, delivered by Play services.
+  implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0'
+  // `Task.await()`, so ML Kit's Tasks can be awaited from a coroutine.
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2'
+}

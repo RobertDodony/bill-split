@@ -96,8 +96,8 @@ export const useReceipt = (receiptId: number) => {
     paidBy,
     setPaidBy,
     complete,
-    /** Takes a photo of the next receipt and opens it in place of this one. */
-    scanNext: scanner.takePhoto,
+    /** Scans the next receipt and opens it in place of this one. */
+    scanNext: scanner.scan,
     /** True while the next receipt is being read. */
     scanning: scanner.busy,
 

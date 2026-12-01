@@ -65,14 +65,14 @@ describe('persistReceiptImage', () => {
   });
 
   it('copies the image into the receipts folder and returns its new uri', async () => {
-    const uri = await persistReceiptImage('file:///cache/ImagePicker/abc.png');
+    const uri = await persistReceiptImage('file:///cache/mlkit_docscan_ui_client/abc.png');
 
     expect(mockCreateDir).toHaveBeenCalledWith('file:///documents/receipts', {
       idempotent: true,
       intermediates: true,
     });
     expect(mockCopy).toHaveBeenCalledWith(
-      'file:///cache/ImagePicker/abc.png',
+      'file:///cache/mlkit_docscan_ui_client/abc.png',
       'file:///documents/receipts/1700000000000.png'
     );
     expect(uri).toBe('file:///documents/receipts/1700000000000.png');

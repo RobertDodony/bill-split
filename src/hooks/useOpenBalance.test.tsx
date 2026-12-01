@@ -15,7 +15,7 @@ jest.mock('@/hooks/useReceiptScanner');
 
 const mockOpen = jest.mocked(getOpenReceiptsWithItems);
 const mockSettle = jest.mocked(settleOpenReceipts);
-const takePhoto = jest.fn();
+const scan = jest.fn();
 
 /** An open receipt R paid for, with one item split half and half. */
 const paidReceipt = (id: number, createdAt: number): ReceiptWithItems => ({
@@ -25,15 +25,15 @@ const paidReceipt = (id: number, createdAt: number): ReceiptWithItems => ({
 
 /** Renders the hook on a route, so focus effects run: what it returns, and buttons to call it. */
 const Balance = () => {
-  const { balance, openSince, settle, takePhoto: photo } = useOpenBalance();
+  const { balance, openSince, settle, scan: scanReceipt } = useOpenBalance();
   return (
     <>
       <Text>{`${balance.receiptCount} open, net ${balance.net}, since ${openSince ?? 'never'}`}</Text>
       <Pressable accessibilityRole="button" onPress={() => void settle()}>
         <Text>Settle</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={() => void photo()}>
-        <Text>Photo</Text>
+      <Pressable accessibilityRole="button" onPress={() => void scanReceipt()}>
+        <Text>Scan</Text>
       </Pressable>
     </>
   );
@@ -41,9 +41,7 @@ const Balance = () => {
 
 describe('useOpenBalance', () => {
   beforeEach(() => {
-    jest
-      .mocked(useReceiptScanner)
-      .mockReturnValue({ busy: false, takePhoto, pickPhoto: jest.fn() });
+    jest.mocked(useReceiptScanner).mockReturnValue({ busy: false, scan });
   });
 
   it('adds up the open receipts when the screen is focused', async () => {
@@ -102,8 +100,8 @@ describe('useOpenBalance', () => {
     mockOpen.mockResolvedValue([]);
     await renderRouter({ index: Balance });
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Photo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan' }));
 
-    expect(takePhoto).toHaveBeenCalled();
+    expect(scan).toHaveBeenCalled();
   });
 });

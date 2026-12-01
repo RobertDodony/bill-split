@@ -9,7 +9,7 @@ import { useOpenBalance } from '@/hooks/useOpenBalance';
 import { describeNet } from '@/utils/balance';
 
 const ScanScreen = () => {
-  const { busy, takePhoto, pickPhoto, balance, openSince, settle } = useOpenBalance();
+  const { busy, scan, balance, openSince, settle } = useOpenBalance();
 
   const confirmSettle = () => {
     Alert.alert('Settle up?', `${describeNet(balance.net)}. This closes every open receipt.`, [
@@ -28,8 +28,8 @@ const ScanScreen = () => {
             Scan a receipt
           </Text>
           <Text variant="bodyLarge" style={[styles.center, styles.muted]}>
-            Take a photo of a receipt to get a list of its items and prices. For best results, lay
-            it flat in good light and fill the frame.
+            Scan a receipt with the camera, or pick a photo of one, to get a list of its items and
+            prices. For best results, lay it flat in good light.
           </Text>
         </View>
 
@@ -42,11 +42,14 @@ const ScanScreen = () => {
           </View>
         ) : (
           <View style={styles.actions}>
-            <Button mode="contained" onPress={takePhoto}>
-              Take photo
-            </Button>
-            <Button mode="contained-tonal" onPress={pickPhoto}>
-              Choose from gallery
+            {/* Labelled explicitly so the scan icon glyph isn't part of the button's name. */}
+            <Button
+              mode="contained"
+              icon="line-scan"
+              onPress={scan}
+              accessibilityLabel="Scan receipt"
+            >
+              Scan receipt
             </Button>
           </View>
         )}

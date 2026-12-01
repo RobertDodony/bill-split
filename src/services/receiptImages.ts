@@ -14,7 +14,7 @@ export const fileExtension = (uri: string): string => {
   return dot > 0 && dot < fileName.length - 1 ? fileName.slice(dot + 1) : DEFAULT_EXTENSION;
 };
 
-/** Copies a temporary camera/picker image into the app's documents dir so it survives cache cleanup. */
+/** Copies a temporary scanned image into the app's documents dir so it survives cache cleanup. */
 export const persistReceiptImage = async (tempUri: string): Promise<string> => {
   const dir = new Directory(Paths.document, RECEIPTS_DIR_NAME);
   dir.create({ idempotent: true, intermediates: true });

@@ -1,137 +1,100 @@
 import { act, renderHook } from '@testing-library/react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { useReceiptScanner } from '@/hooks/useReceiptScanner';
+import { scanDocument } from '@/services/documentScanner';
 import { scanReceipt, type ScanResult } from '@/services/scanReceipt';
 
 const mockDb = { name: 'test-db' };
 
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
-jest.mock('expo-image-picker', () => ({
-  requestCameraPermissionsAsync: jest.fn(),
-  launchCameraAsync: jest.fn(),
-  launchImageLibraryAsync: jest.fn(),
-}));
+jest.mock('@/services/documentScanner');
 jest.mock('@/services/scanReceipt');
 
-const picker = jest.mocked(ImagePicker);
+const mockScanner = jest.mocked(scanDocument);
 const mockScan = jest.mocked(scanReceipt);
 
-const photo = (uri: string) =>
-  ({ canceled: false, assets: [{ uri }] }) as unknown as ImagePicker.ImagePickerResult;
-const canceled = { canceled: true, assets: null } as ImagePicker.ImagePickerResult;
-const permission = (granted: boolean) => ({ granted }) as ImagePicker.CameraPermissionResponse;
+const SCANNED = 'file:///cache/mlkit_docscan_ui_client/page.jpg';
 
 describe('useReceiptScanner', () => {
   let alert: jest.SpyInstance;
 
   beforeEach(() => {
     alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    picker.requestCameraPermissionsAsync.mockResolvedValue(permission(true));
+    mockScanner.mockResolvedValue(SCANNED);
     mockScan.mockResolvedValue({ receiptId: 42, itemCount: 3 });
   });
 
   afterEach(() => alert.mockRestore());
 
-  describe('takePhoto', () => {
-    it('scans the photo and opens the new receipt', async () => {
-      picker.launchCameraAsync.mockResolvedValue(photo('file:///cache/cam.jpg'));
-      const { result } = await renderHook(() => useReceiptScanner());
+  it('reads the scanned page and opens the new receipt', async () => {
+    const { result } = await renderHook(() => useReceiptScanner());
 
-      await act(() => result.current.takePhoto());
+    await act(() => result.current.scan());
 
-      expect(picker.launchCameraAsync).toHaveBeenCalledWith({ mediaTypes: ['images'], quality: 1 });
-      expect(mockScan).toHaveBeenCalledWith(mockDb, 'file:///cache/cam.jpg');
-      expect(router.push).toHaveBeenCalledWith({
-        pathname: '/receipt/[id]',
-        params: { id: '42' },
-      });
-      expect(alert).not.toHaveBeenCalled();
+    expect(mockScan).toHaveBeenCalledWith(mockDb, SCANNED);
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/receipt/[id]',
+      params: { id: '42' },
     });
-
-    it('asks for camera permission when it is denied', async () => {
-      picker.requestCameraPermissionsAsync.mockResolvedValue(permission(false));
-      const { result } = await renderHook(() => useReceiptScanner());
-
-      await act(() => result.current.takePhoto());
-
-      expect(alert).toHaveBeenCalledWith('Camera permission needed', expect.any(String));
-      expect(picker.launchCameraAsync).not.toHaveBeenCalled();
-    });
-
-    it('does nothing when the camera is closed without a photo', async () => {
-      picker.launchCameraAsync.mockResolvedValue(canceled);
-      const { result } = await renderHook(() => useReceiptScanner());
-
-      await act(() => result.current.takePhoto());
-
-      expect(mockScan).not.toHaveBeenCalled();
-      expect(router.push).not.toHaveBeenCalled();
-    });
+    expect(alert).not.toHaveBeenCalled();
   });
 
-  describe('pickPhoto', () => {
-    it('scans the chosen photo and opens the new receipt', async () => {
-      picker.launchImageLibraryAsync.mockResolvedValue(photo('file:///cache/lib.png'));
-      const { result } = await renderHook(() => useReceiptScanner());
+  it('does nothing when the scanner is closed without a scan', async () => {
+    mockScanner.mockResolvedValue(null);
+    const { result } = await renderHook(() => useReceiptScanner());
 
-      await act(() => result.current.pickPhoto());
+    await act(() => result.current.scan());
 
-      expect(mockScan).toHaveBeenCalledWith(mockDb, 'file:///cache/lib.png');
-      expect(router.push).toHaveBeenCalledWith({
-        pathname: '/receipt/[id]',
-        params: { id: '42' },
-      });
-    });
-
-    it('does nothing when the picker is canceled', async () => {
-      picker.launchImageLibraryAsync.mockResolvedValue(canceled);
-      const { result } = await renderHook(() => useReceiptScanner());
-
-      await act(() => result.current.pickPhoto());
-
-      expect(mockScan).not.toHaveBeenCalled();
-    });
+    expect(mockScan).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(alert).not.toHaveBeenCalled();
   });
 
-  describe('with replace', () => {
-    it('opens the new receipt in place of the current screen', async () => {
-      picker.launchCameraAsync.mockResolvedValue(photo('file:///cache/cam.jpg'));
-      const { result } = await renderHook(() => useReceiptScanner({ replace: true }));
+  it('shows the error when the scanner cannot start', async () => {
+    mockScanner.mockRejectedValue(new Error("The document scanner couldn't start"));
+    const { result } = await renderHook(() => useReceiptScanner());
 
-      await act(() => result.current.takePhoto());
+    await act(() => result.current.scan());
 
-      expect(router.replace).toHaveBeenCalledWith({
-        pathname: '/receipt/[id]',
-        params: { id: '42' },
-      });
-      expect(router.push).not.toHaveBeenCalled();
-    });
+    expect(alert).toHaveBeenCalledWith(
+      'Something went wrong',
+      "The document scanner couldn't start"
+    );
+    expect(mockScan).not.toHaveBeenCalled();
+    expect(result.current.busy).toBe(false);
   });
 
-  describe('scanning', () => {
-    beforeEach(() => {
-      picker.launchImageLibraryAsync.mockResolvedValue(photo('file:///cache/lib.png'));
-    });
+  it('opens the new receipt in place of the current screen with replace', async () => {
+    const { result } = await renderHook(() => useReceiptScanner({ replace: true }));
 
+    await act(() => result.current.scan());
+
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/receipt/[id]',
+      params: { id: '42' },
+    });
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  describe('reading the scan', () => {
     it('is busy while the receipt is being read', async () => {
       let finish!: (result: ScanResult) => void;
       mockScan.mockReturnValue(new Promise((resolve) => (finish = resolve)));
       const { result } = await renderHook(() => useReceiptScanner());
       expect(result.current.busy).toBe(false);
 
-      let picking!: Promise<void>;
+      let scanning!: Promise<void>;
       await act(async () => {
-        picking = result.current.pickPhoto();
+        scanning = result.current.scan();
       });
       expect(result.current.busy).toBe(true);
 
       await act(async () => {
         finish({ receiptId: 1, itemCount: 1 });
-        await picking;
+        await scanning;
       });
       expect(result.current.busy).toBe(false);
     });
@@ -140,17 +103,17 @@ describe('useReceiptScanner', () => {
       mockScan.mockResolvedValue({ receiptId: 5, itemCount: 0 });
       const { result } = await renderHook(() => useReceiptScanner());
 
-      await act(() => result.current.pickPhoto());
+      await act(() => result.current.scan());
 
       expect(alert).toHaveBeenCalledWith('No items found', expect.any(String));
       expect(router.push).toHaveBeenCalledWith({ pathname: '/receipt/[id]', params: { id: '5' } });
     });
 
-    it('shows the error and stays on the screen when scanning fails', async () => {
+    it('shows the error and stays on the screen when reading fails', async () => {
       mockScan.mockRejectedValue(new Error('OCR failed'));
       const { result } = await renderHook(() => useReceiptScanner());
 
-      await act(() => result.current.pickPhoto());
+      await act(() => result.current.scan());
 
       expect(alert).toHaveBeenCalledWith('Something went wrong', 'OCR failed');
       expect(router.push).not.toHaveBeenCalled();
@@ -161,7 +124,7 @@ describe('useReceiptScanner', () => {
       mockScan.mockRejectedValue('disk full');
       const { result } = await renderHook(() => useReceiptScanner());
 
-      await act(() => result.current.pickPhoto());
+      await act(() => result.current.scan());
 
       expect(alert).toHaveBeenCalledWith('Something went wrong', 'disk full');
     });

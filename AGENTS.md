@@ -1,6 +1,6 @@
 This is an Expo/React Native mobile app (Android only) for scanning receipts: it reads line items
-and prices from a photo on-device (ML Kit), lets the user correct them, and keeps a history in a
-local SQLite database. Prioritize mobile-first patterns, performance, and simple, readable code.
+and prices from a scan on-device (ML Kit document scanner + text recognition v2), lets the user
+correct them, and keeps a history in a local SQLite database. Prioritize mobile-first patterns, performance, and simple, readable code.
 
 `README.md` has the setup steps, the project structure and the testing notes; read it alongside
 this file.
@@ -84,6 +84,7 @@ Code is layered; each layer only calls the ones below it.
 | Components        | `src/components/`              | Presentational. Data comes in through props, changes go out through callbacks.            |
 | Hooks             | `src/hooks/`                   | React state and side effects behind a screen (`useReceipt`, `useReceiptScanner`).         |
 | Services          | `src/services/`                | Device integrations: OCR, file storage, the scan pipeline.                                |
+| Native modules    | `modules/`                     | Local Expo modules in Kotlin (ML Kit). Only services call them, through `@/modules/…`.    |
 | Database          | `src/db/`                      | SQL only. Every function takes the `SQLiteDatabase` as its first argument.                |
 | Utils             | `src/utils/`                   | Pure functions with no React, native modules or I/O (parsing, formatting).                |
 | Types / constants | `src/types/`, `src/constants/` | Shared types (DB row types mirror the `snake_case` columns), the theme and shared styles. |

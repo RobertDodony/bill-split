@@ -29,14 +29,6 @@
         }
       ],
       "expo-sqlite",
-      [
-        "expo-image-picker",
-        {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to scan receipts.",
-          "photosPermission": "Allow $(PRODUCT_NAME) to read receipt photos from your library.",
-          "microphonePermission": false
-        }
-      ],
       "expo-font"
     ],
     "experiments": {

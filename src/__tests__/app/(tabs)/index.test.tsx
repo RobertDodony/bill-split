@@ -12,8 +12,7 @@ const EMPTY = { receiptCount: 0, completeCount: 0, r: 0, k: 0, net: 0 };
 const mockScanScreen = (overrides: Partial<ReturnType<typeof useOpenBalance>> = {}) => {
   const value: ReturnType<typeof useOpenBalance> = {
     busy: false,
-    takePhoto: jest.fn(),
-    pickPhoto: jest.fn(),
+    scan: jest.fn(),
     balance: EMPTY,
     openSince: null,
     settle: jest.fn().mockResolvedValue(undefined),
@@ -41,22 +40,13 @@ describe('ScanScreen', () => {
     expect(screen.getByTestId('scan-content')).toHaveStyle({ paddingBottom: 104 });
   });
 
-  it('takes a photo', async () => {
-    const scan = mockScanScreen();
+  it('scans a receipt', async () => {
+    const screenState = mockScanScreen();
     await renderScreen();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan receipt' }));
 
-    expect(scan.takePhoto).toHaveBeenCalled();
-  });
-
-  it('picks a photo from the gallery', async () => {
-    const scan = mockScanScreen();
-    await renderScreen();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Choose from gallery' }));
-
-    expect(scan.pickPhoto).toHaveBeenCalled();
+    expect(screenState.scan).toHaveBeenCalled();
   });
 
   it('shows progress instead of the buttons while reading a receipt', async () => {

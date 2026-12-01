@@ -123,10 +123,10 @@ const ReceiptScreen = () => {
               />
               <SplitTotals split={split} />
               {complete ? (
-                // Labelled explicitly so the camera icon glyph isn't part of the button's name.
+                // Labelled explicitly so the scan icon glyph isn't part of the button's name.
                 <Button
                   mode="contained"
-                  icon="camera"
+                  icon="line-scan"
                   onPress={scanNext}
                   loading={scanning}
                   disabled={scanning}
