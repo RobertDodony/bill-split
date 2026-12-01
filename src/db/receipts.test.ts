@@ -6,6 +6,7 @@ import {
   createReceipt,
   deleteItem,
   deleteReceipt,
+  deleteReceipts,
   getItems,
   getLastPaidBy,
   getReceipt,
@@ -184,6 +185,29 @@ describe('receipts db', () => {
       expect(await getReceipt(db, gone)).toBeNull();
       expect(await getItems(db, gone)).toEqual([]);
       expect(await getItems(db, keep)).toHaveLength(1);
+    });
+  });
+
+  describe('deleteReceipts', () => {
+    it('deletes every given receipt and its items, leaving others alone', async () => {
+      const keep = await createReceipt(db, { imageUri: null, items: [{ name: 'K', price: 1 }] });
+      const gone1 = await createReceipt(db, { imageUri: null, items: [{ name: 'A', price: 2 }] });
+      const gone2 = await createReceipt(db, { imageUri: null, items: [{ name: 'B', price: 3 }] });
+
+      await deleteReceipts(db, [gone1, gone2]);
+
+      expect((await listReceipts(db)).map((r) => r.id)).toEqual([keep]);
+      expect(await getItems(db, gone1)).toEqual([]);
+      expect(await getItems(db, gone2)).toEqual([]);
+      expect(await getItems(db, keep)).toHaveLength(1);
+    });
+
+    it('does nothing for an empty list', async () => {
+      const keep = await createReceipt(db, { imageUri: null, items: [] });
+
+      await deleteReceipts(db, []);
+
+      expect(await getReceipt(db, keep)).not.toBeNull();
     });
   });
 
