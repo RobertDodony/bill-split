@@ -78,4 +78,38 @@ describe('ReceiptListItem', () => {
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it('handles long presses', async () => {
+    const onPress = jest.fn();
+    const onLongPress = jest.fn();
+    await render(
+      <ReceiptListItem receipt={makeReceiptSummary()} onPress={onPress} onLongPress={onLongPress} />
+    );
+
+    await fireEvent(screen.getByRole('button'), 'longPress');
+
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('is not selected by default', async () => {
+    await render(<ReceiptListItem receipt={makeReceiptSummary()} onPress={jest.fn()} />);
+
+    expect(screen.getByRole('button')).not.toBeSelected();
+    expect(screen.queryByTestId('receipt-selected')).not.toBeOnTheScreen();
+  });
+
+  it('shows a check mark in place of the photo when selected', async () => {
+    await render(
+      <ReceiptListItem
+        receipt={makeReceiptSummary({ image_uri: 'file:///r.jpg' })}
+        onPress={jest.fn()}
+        selected
+      />
+    );
+
+    expect(screen.getByRole('button')).toBeSelected();
+    expect(screen.getByTestId('receipt-selected')).toBeOnTheScreen();
+    expect(screen.queryByTestId('receipt-thumbnail')).not.toBeOnTheScreen();
+  });
 });

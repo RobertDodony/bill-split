@@ -12,7 +12,8 @@ a receipt is paid for and fully split, "Scan next receipt" opens the scanner for
 a pile of receipts can be gone through in one sitting. The Scan tab keeps a running balance of
 every receipt not settled yet: what R and K each spent and who owes whom. "Settle up" (enabled
 once every open receipt is finished) closes them as one settlement, and the balance starts again
-from zero. History lists the open receipts first, then each past settlement with who paid whom.
+from zero. History lists the open receipts first, then each past settlement with who paid whom;
+long-press a receipt there to start selecting, tap more to add them, and delete them all at once.
 
 Receipt scanning needs the native modules in a [development build](https://docs.expo.dev/develop/development-builds/introduction/);
 it does not work in Expo Go. The document scanner's UI comes from Google Play services, so the app

@@ -70,6 +70,17 @@ export const deleteReceipt = async (db: SQLiteDatabase, id: number) => {
   await db.runAsync('DELETE FROM receipts WHERE id = ?', id);
 };
 
+/** Deletes several receipts and their items in one transaction, so it's all or nothing. */
+export const deleteReceipts = async (db: SQLiteDatabase, ids: number[]) => {
+  await db.withTransactionAsync(async () => {
+    for (const id of ids) {
+      // One statement per id keeps the `?` placeholders simple; the transaction makes it atomic.
+      // oxlint-disable-next-line no-await-in-loop
+      await db.runAsync('DELETE FROM receipts WHERE id = ?', id);
+    }
+  });
+};
+
 export const getItems = (db: SQLiteDatabase, receiptId: number) => {
   return db.getAllAsync<ReceiptItem>(
     'SELECT * FROM items WHERE receipt_id = ? ORDER BY position, id',
