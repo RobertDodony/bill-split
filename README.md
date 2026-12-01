@@ -1,20 +1,23 @@
 # Számla elosztó
 
-An Expo (React Native) app for scanning receipts. Take a photo of a receipt and the app reads its
-line items and prices on-device (ML Kit), then lets you correct them and split them between R
-and K, one item at a time, with a slider. The app remembers each item's split for the next time
+An Expo (React Native) app for scanning receipts. Scan a receipt with Google's ML Kit document
+scanner (the camera with edge detection, cropping and deskewing, or a photo imported from the
+gallery) and the app reads its line items and prices on-device (ML Kit text recognition v2), then
+lets you correct them and split them between R and K, one item at a time, with a slider. The app remembers each item's split for the next time
 an item with the same name shows up, and keeps a history of scanned receipts in a local SQLite
 database.
 
 Each receipt records who paid it, R or K; a new scan starts with whoever paid the last one. Once
-a receipt is paid for and fully split, "Scan next receipt" opens the camera for the next one, so
+a receipt is paid for and fully split, "Scan next receipt" opens the scanner for the next one, so
 a pile of receipts can be gone through in one sitting. The Scan tab keeps a running balance of
 every receipt not settled yet: what R and K each spent and who owes whom. "Settle up" (enabled
 once every open receipt is finished) closes them as one settlement, and the balance starts again
 from zero. History lists the open receipts first, then each past settlement with who paid whom.
 
 Receipt scanning needs the native modules in a [development build](https://docs.expo.dev/develop/development-builds/introduction/);
-it does not work in Expo Go. The app targets Android only.
+it does not work in Expo Go. The document scanner's UI comes from Google Play services, so the app
+needs a device with Play services (and at least 1.7 GB of RAM) but no camera permission. The app
+targets Android only.
 
 ## Getting started
 
@@ -56,6 +59,8 @@ src/
                        balances (who owes whom) and grouping the history
   test-utils/          Test helpers (in-memory SQLite, fixtures, queries)
   __tests__/app/       Tests for routes (they can't live inside src/app)
+modules/
+  receipt-scanner/     Local Expo module (Kotlin): ML Kit document scanner and text recognition v2
 fixtures/receipts/     Real receipt photos with their expected parse results (see its README)
 jest/                  Jest mocks for native modules that can't run under Jest
 ```
@@ -97,4 +102,4 @@ Tests use [Jest](https://jestjs.io/) with the `jest-expo` preset and
 - Testing Library v14 is async: `await` every `render`, `renderHook`, `fireEvent` and `act`.
 - Assert colors against the theme: `toHaveStyle({ color: COLORS.error })`.
 - The receipt parser is also tested against the real receipts in `fixtures/receipts/`. To see
-  what ML Kit reads from a photo, start the dev server with `EXPO_PUBLIC_LOG_OCR=1`.
+  what ML Kit reads from a scan, start the dev server with `EXPO_PUBLIC_LOG_OCR=1`.

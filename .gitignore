@@ -40,6 +40,8 @@ coverage/
 
 # generated native folders
 /android
+# Gradle output of the local Expo modules
+modules/*/android/build/
 
 # vscode
 .vscode/*

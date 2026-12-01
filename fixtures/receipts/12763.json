@@ -1,0 +1,336 @@
+{
+  "description": "Aldi: column headings, a weighed item over three rows (name, tare, then weight × unit price), and a bottle deposit whose '50' OCR misses, so its price is worked out from the total. OCR also garbles ÖSSZESEN ('SESEN') and reads kg as 'kø'.",
+  "image": "12763.jpg",
+  "rows": [
+    "ALDI MAGYARORSZÁG ÉLELMISZER Bt.",
+    "2051 BIATORBAGY MÉSZAROSOK ÚTJA 2",
+    "56. sz. üzlet",
+    "1094 Budapest Tűzoltó utca 10-16.",
+    "ADÓSZÁM: 22234663-2-44",
+    [
+      "-----",
+      "NYUGTA",
+      "-----"
+    ],
+    "ÁFA Megnevezés",
+    [
+      "Menny. Me. Egységár",
+      "Érték"
+    ],
+    "------------------------------------",
+    [
+      "C00 Papírtáska",
+      "109"
+    ],
+    [
+      "C00 Szentk.Csepp1,5l",
+      "299"
+    ],
+    [
+      "E00 Visszaváltási díj",
+      "50"
+    ],
+    [
+      "C00 Tésztaszósz 475g",
+      "949"
+    ],
+    [
+      "C00 Spagetti 4toj.500g",
+      "355"
+    ],
+    [
+      "A00 Puly.dar.hús 500g",
+      "1 099"
+    ],
+    "C00 Dísztök ldg.",
+    "0,176 kg - 0,004 kg Tára",
+    [
+      "0,172 kg * 599 Ft/kg",
+      "103"
+    ],
+    [
+      "B00 Abonett Extr.keny.",
+      "349"
+    ],
+    [
+      "B00 Sóspálcika 45g",
+      "139"
+    ],
+    "------------------------------------",
+    [
+      "ÖSSZESEN:",
+      "3 452 Ft"
+    ],
+    [
+      "BANKKARTYA:",
+      "3 452 Ft"
+    ]
+  ],
+  "ocrLines": [
+    {
+      "text": "AOI WAGYARKIRSZAG ÉLELMISER Bt.",
+      "top": 260,
+      "left": 597,
+      "bottom": 452,
+      "right": 2351
+    },
+    {
+      "text": "2051 BIATORBAGY MESZAROSOK UT JA 2",
+      "top": 464,
+      "left": 554,
+      "bottom": 597,
+      "right": 2366
+    },
+    {
+      "text": "1094 Budapest Tüzol tó utca 10-16.",
+      "top": 788,
+      "left": 512,
+      "bottom": 945,
+      "right": 2353
+    },
+    {
+      "text": "ADOSZAM: 22234663-2-44",
+      "top": 914,
+      "left": 835,
+      "bottom": 1046,
+      "right": 2090
+    },
+    {
+      "text": "6. s2. (zlet",
+      "top": 583,
+      "left": 1135,
+      "bottom": 816,
+      "right": 1796
+    },
+    {
+      "text": "AFA Megnevezés",
+      "top": 1487,
+      "left": 308,
+      "bottom": 1607,
+      "right": 1084
+    },
+    {
+      "text": "Menny. Me. Egységár",
+      "top": 1593,
+      "left": 187,
+      "bottom": 1725,
+      "right": 1240
+    },
+    {
+      "text": "SESEN:",
+      "top": 3200,
+      "left": 105,
+      "bottom": 3441,
+      "right": 602
+    },
+    {
+      "text": "CO0 Papirtáska",
+      "top": 1815,
+      "left": 288,
+      "bottom": 1951,
+      "right": 1075
+    },
+    {
+      "text": "COO Szentk.Csepp1,51",
+      "top": 1930,
+      "left": 319,
+      "bottom": 2079,
+      "right": 1430
+    },
+    {
+      "text": "E00 Visszavál tási díj",
+      "top": 2046,
+      "left": 278,
+      "bottom": 2205,
+      "right": 1502
+    },
+    {
+      "text": "COO Tésztaszósz 475g",
+      "top": 2160,
+      "left": 269,
+      "bottom": 2307,
+      "right": 1406
+    },
+    {
+      "text": "CO0 Spagetti 4toj.500g",
+      "top": 2275,
+      "left": 315,
+      "bottom": 2429,
+      "right": 1512
+    },
+    {
+      "text": "A00 Puly.dar.hús 500g",
+      "top": 2385,
+      "left": 260,
+      "bottom": 2547,
+      "right": 1459
+    },
+    {
+      "text": "C00 Disztök ldg.",
+      "top": 2498,
+      "left": 281,
+      "bottom": 2670,
+      "right": 1190
+    },
+    {
+      "text": "0.176 kg -0,004 kg Tára",
+      "top": 2612,
+      "left": 181,
+      "bottom": 2794,
+      "right": 1506
+    },
+    {
+      "text": "0.172 kø x 599 Ft/kg",
+      "top": 2730,
+      "left": 190,
+      "bottom": 2914,
+      "right": 1308
+    },
+    {
+      "text": "BOO Abonett Extr.keny.",
+      "top": 2845,
+      "left": 237,
+      "bottom": 3040,
+      "right": 1484
+    },
+    {
+      "text": "BO0 Sóspál cika 45g",
+      "top": 2961,
+      "left": 230,
+      "bottom": 3145,
+      "right": 1262
+    },
+    {
+      "text": "BANKKARTYA:",
+      "top": 3563,
+      "left": 91,
+      "bottom": 3716,
+      "right": 703
+    },
+    {
+      "text": "NUGTA",
+      "top": 1150,
+      "left": 1273,
+      "bottom": 1358,
+      "right": 1614
+    },
+    {
+      "text": "Érték",
+      "top": 1647,
+      "left": 2424,
+      "bottom": 1757,
+      "right": 2702
+    },
+    {
+      "text": "109",
+      "top": 1876,
+      "left": 2540,
+      "bottom": 1998,
+      "right": 2705
+    },
+    {
+      "text": "299",
+      "top": 1993,
+      "left": 2533,
+      "bottom": 2120,
+      "right": 2702
+    },
+    {
+      "text": "949",
+      "top": 2232,
+      "left": 2529,
+      "bottom": 2342,
+      "right": 2669
+    },
+    {
+      "text": "355",
+      "top": 2351,
+      "left": 2528,
+      "bottom": 2461,
+      "right": 2673
+    },
+    {
+      "text": "1 099",
+      "top": 2458,
+      "left": 2453,
+      "bottom": 2595,
+      "right": 2695
+    },
+    {
+      "text": "103",
+      "top": 2828,
+      "left": 2523,
+      "bottom": 2956,
+      "right": 2697
+    },
+    {
+      "text": "349",
+      "top": 2939,
+      "left": 2519,
+      "bottom": 3072,
+      "right": 2690
+    },
+    {
+      "text": "139",
+      "top": 3060,
+      "left": 2521,
+      "bottom": 3183,
+      "right": 2690
+    },
+    {
+      "text": "3 452 Ft",
+      "top": 3303,
+      "left": 2214,
+      "bottom": 3556,
+      "right": 2709
+    },
+    {
+      "text": "3 452 Ft",
+      "top": 3672,
+      "left": 2254,
+      "bottom": 3828,
+      "right": 2682
+    }
+  ],
+  "expected": {
+    "items": [
+      {
+        "name": "Papírtáska",
+        "price": 109
+      },
+      {
+        "name": "Szentk.Csepp1,5l",
+        "price": 299
+      },
+      {
+        "name": "Visszaváltási díj",
+        "price": 50
+      },
+      {
+        "name": "Tésztaszósz 475g",
+        "price": 949
+      },
+      {
+        "name": "Spagetti 4toj.500g",
+        "price": 355
+      },
+      {
+        "name": "Puly.dar.hús 500g",
+        "price": 1099
+      },
+      {
+        "name": "Dísztök ldg",
+        "price": 103
+      },
+      {
+        "name": "Abonett Extr.keny",
+        "price": 349
+      },
+      {
+        "name": "Sóspálcika 45g",
+        "price": 139
+      }
+    ],
+    "detectedTotal": 3452
+  }
+}

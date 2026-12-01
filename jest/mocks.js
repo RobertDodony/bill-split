@@ -2,10 +2,10 @@
  * Native code that can't run under Jest.
  */
 
-// ML Kit text recognition runs on the device only; its module looks up the native side as soon
-// as it's imported. Tests that need OCR results set `recognizeText`'s return value themselves.
-jest.mock('@infinitered/react-native-mlkit-text-recognition', () => ({
-  recognizeText: jest.fn(),
+// The local ML Kit module (modules/receipt-scanner) runs on the device only; it looks up its
+// native side as soon as it's imported. Tests set the functions' return values themselves.
+jest.mock('@/modules/receipt-scanner', () => ({
+  ReceiptScanner: { recognizeText: jest.fn(), scanDocument: jest.fn() },
 }));
 
 // The slider's JS wraps its events in native ones (`onRNCSliderValueChange`, …). Stand in a plain

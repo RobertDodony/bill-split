@@ -1,5 +1,4 @@
-import { recognizeText as recognizeWithMLKit } from '@infinitered/react-native-mlkit-text-recognition';
-
+import { ReceiptScanner } from '@/modules/receipt-scanner';
 import type { OcrLine } from '@/types/ocr';
 
 /**
@@ -9,17 +8,13 @@ import type { OcrLine } from '@/types/ocr';
  * `uri` must be a local `file://` URI.
  */
 export const recognizeText = async (uri: string): Promise<OcrLine[]> => {
-  const result = await recognizeWithMLKit(uri);
   const lines: OcrLine[] = [];
-  for (const block of result.blocks) {
-    for (const line of block.lines) {
-      const { top, left, bottom, right } = line.frame;
-      // A line ML Kit couldn't place comes back with an empty (all-zero) frame.
-      if (right <= left || bottom <= top) {
-        continue;
-      }
-      lines.push({ text: line.text, top, left, bottom, right });
+  for (const { text, frame } of await ReceiptScanner.recognizeText(uri)) {
+    // The parser places lines by their box, so a line without a usable one is no help.
+    if (!frame || frame.right <= frame.left || frame.bottom <= frame.top) {
+      continue;
     }
+    lines.push({ text, ...frame });
   }
   return lines;
 };

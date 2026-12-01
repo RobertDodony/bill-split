@@ -25,15 +25,17 @@ For each receipt the test checks that:
 - the expected items add up to the printed total (this catches transcription mistakes),
 - the parser reads the expected result from `rows`,
 - it reads the same from simulated OCR lines (columns split, photo slightly rotated),
-- if `ocrLines` is present, it reads the same from that real OCR output.
+- if `ocrLines` is present, it reads the same prices and total from that real OCR output (names
+  are not compared: OCR misreads letters in them, and they are corrected in the app).
 
 ## Adding a receipt
 
 1. Copy the photo here as `<id>.jpg`.
 2. Write `<id>.json` with the rows and the expected items and total.
-3. Optionally, capture what ML Kit actually reads: start the dev server with
-   `EXPO_PUBLIC_LOG_OCR=1 yarn expo start`, scan the photo in the app, and paste the JSON logged
-   after `[scanReceipt] OCR lines:` into `ocrLines`.
+3. Optionally, capture what ML Kit actually reads: put `EXPO_PUBLIC_LOG_OCR=1` in `.env.local`
+   (gitignored), start the dev server with `yarn expo start --clear` so no cached bundle without
+   it is served, scan the photo in the app, and paste the JSON logged in the dev server's
+   terminal after `[scanReceipt] OCR lines:` into `ocrLines`.
 4. Run `yarn test parseReceipt`.
 
 The photos show real purchases, including payment terminal IDs. Don't add receipts you wouldn't
