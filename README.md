@@ -1,4 +1,4 @@
-# Számla elosztó
+# Bill splitter
 
 An Expo (React Native) app for scanning receipts. Scan a receipt with Google's ML Kit document
 scanner (the camera with edge detection, cropping and deskewing, or a photo imported from the

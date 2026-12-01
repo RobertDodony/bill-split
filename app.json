@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "szamla-eloszto",
-    "slug": "szamla-eloszto",
+    "name": "bill-splitter",
+    "slug": "bill-splitter",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "szamlaeloszto",
+    "scheme": "billsplitter",
     "platforms": ["android"],
     "userInterfaceStyle": "dark",
     "android": {
@@ -16,7 +16,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.dodomagicc.szamlaeloszto"
+      "package": "com.dodomagicc.billsplitter"
     },
     "plugins": [
       "expo-router",
