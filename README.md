@@ -66,7 +66,7 @@ fixtures/receipts/     Real receipt photos with their expected parse results (se
 jest/                  Jest mocks for native modules that can't run under Jest
 ```
 
-Conventions (the full coding guidelines are in [AGENTS.md](AGENTS.md)):
+Conventions (the full coding guidelines are in [GEMINI.md](GEMINI.md)):
 
 - Always use curly braces for `if`/`else`/`for`/`while` bodies, even one-liners
   (`if (!uri) return;` is not allowed). oxlint enforces this with `curly: all`.
